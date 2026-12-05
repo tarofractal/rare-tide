@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#102633">
+  <meta name="description" content="珍しい正解で海の大物を釣り上げ、いかだから船を育てる。1日8問の日本語デイリークイズ。">
+  <meta property="og:title" content="レア釣り航海">
+  <meta property="og:description" content="珍しい答えで大物を釣ろう。1日8問の釣りクイズ。">
+  <title>レア釣り航海</title>
+  <link rel="icon" href="./assets/tide-mark.png" type="image/png">
+  <link rel="preload" as="image" href="./assets/ocean-sky.webp">
+  <link rel="preload" as="image" href="./assets/ocean-water.webp">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <main id="game" class="game" data-mode="title" data-ship="raft" aria-label="レア釣り航海">
+    <div class="stage" aria-hidden="true"><canvas id="world" width="568" height="360"></canvas></div>
+    <header class="masthead">
+      <div class="wordmark">
+        <img src="./assets/tide-mark.png" width="37" height="37" alt="">
+        <span id="brand">レア釣り航海</span>
+      </div>
+      <p class="mast-date"><span id="today-marker"></span></p>
+      <div class="tools">
+        <button id="sound" class="icon-button" type="button" aria-label="サウンド" aria-pressed="true" title="サウンド"><span class="icon speaker" aria-hidden="true"></span></button>
+        <button id="settings" class="icon-button" type="button" aria-label="設定" title="設定"><span class="icon gear" aria-hidden="true"></span></button>
+      </div>
+    </header>
+    <section id="title" class="title" aria-labelledby="title-name">
+      <div class="title-copy">
+        <p class="series">日本語デイリークイズ</p>
+        <h1 id="title-name"><span id="title-first">レア釣り</span><strong id="title-last">航海</strong></h1>
+        <p id="promise" class="promise">珍しい答えで、海の大物を釣り上げよう。</p>
+      </div>
+      <div class="start-actions">
+        <button id="start" class="button primary start-button" type="button">今日の釣りを始める</button>
+        <div class="start-links">
+          <button id="help" type="button" class="text-button"><span class="icon manual" aria-hidden="true"></span>遊び方</button>
+          <button id="records" type="button" class="text-button"><span class="icon ledger" aria-hidden="true"></span>過去の成績</button>
+          <button id="collection" type="button" class="text-button">釣果図鑑</button>
+          <button id="preview" type="button" class="text-button">演出を試す</button>
+        </div>
+      </div>
+      <p class="rules-summary"><span>全8問</span><span>1問20秒</span><span>日本時間0時更新</span></p>
+    </section>
+    <section id="mission" class="mission" aria-label="出題中の問題" hidden>
+      <div class="question-track">
+        <span id="question-number" class="instrument-label">第1問 / 全8問</span>
+        <ol id="progress" class="progress" aria-label="問題の進捗"></ol>
+      </div>
+      <h2 id="prompt" class="prompt"></h2>
+      <div class="timer">
+        <div class="time-line" aria-hidden="true"><div id="time-fill"></div></div>
+        <span id="clock" class="clock"><span class="sr-only">残り時間</span><strong id="seconds">20</strong><span>秒</span></span>
+      </div>
+      <p id="shark-warning" class="shark-warning" role="status" hidden>サメが接近中。時間切れで船とスコアを失います。</p>
+    </section>
+    <aside id="ship-status" class="ship-status" aria-label="航海スコアと船の成長" hidden>
+      <div class="score-block">
+        <span class="instrument-label">航海スコア</span>
+        <span class="metric"><strong id="score">0</strong><span class="unit">pt</span></span>
+      </div>
+      <div class="ship-info">
+        <span class="ship-thumb"><img id="ship-portrait" src="./assets/boats/raft.png" alt=""></span>
+        <div class="ship-copy">
+          <span class="ship-rank"><span>船ランク</span><span id="ship-level">01 / 06</span></span>
+          <strong id="ship-name">いかだ</strong>
+        </div>
+      </div>
+      <div class="waters">
+        <span class="helm" aria-hidden="true"><i></i></span>
+        <div><span id="sea-condition" class="sea-condition"></span><strong id="sea-name"></strong></div>
+      </div>
+      <div id="ship-steps" class="ship-steps" aria-hidden="true"></div>
+      <progress id="ship-progress" class="ship-progress" max="1" value="0" aria-label="次の船への進み具合"></progress>
+      <p class="next-ship"><img id="next-portrait" src="./assets/boats/wooden.png" alt=""><span id="next-ship">木造船まで 100 pt</span></p>
+    </aside>
+    <div id="feedback" class="feedback" hidden>
+      <img id="feedback-image" alt="" hidden>
+      <div class="feedback-copy"><span id="feedback-tier" class="feedback-tier"></span><strong id="feedback-name"></strong><span id="feedback-note"></span></div>
+      <span id="feedback-gain"></span>
+    </div>
+    <div id="catch-cue" class="catch-cue" aria-hidden="true" hidden>
+      <strong id="catch-shout">HIT!</strong><span id="catch-hint"></span><div class="reel-meter"><i></i></div>
+    </div>
+    <section id="spotlight" class="spotlight" aria-labelledby="spotlight-answer" hidden>
+      <div id="catch-particles" class="catch-particles" aria-hidden="true"></div>
+      <div class="spotlight-content">
+        <div class="spotlight-rarity"><span aria-hidden="true">◆</span><span id="spotlight-tier"></span><span aria-hidden="true">◆</span></div>
+        <h2 id="spotlight-answer" class="spotlight-answer"></h2>
+        <div class="spotlight-portrait">
+          <div class="halo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <img id="spotlight-fish" alt="">
+        </div>
+        <p id="spotlight-name"></p>
+        <p id="spotlight-gain" class="spotlight-gain"></p>
+        <p id="spotlight-total" class="spotlight-total"></p>
+        <span id="spotlight-new" class="spotlight-new" hidden>図鑑に追加</span>
+      </div>
+    </section>
+    <div id="upgrade" class="upgrade" hidden>
+      <img id="upgrade-ship" alt="">
+      <div><span class="upgrade-label">船が進化</span><strong id="upgrade-name"></strong><span id="upgrade-sea"></span></div>
+    </div>
+    <section id="wreck-notice" class="wreck-notice" role="status" aria-labelledby="wreck-title" hidden>
+      <h2 id="wreck-title">サメに船を壊された！</h2>
+      <p id="wreck-loss"></p>
+      <p>0 pt・いかだから再出発。</p>
+    </section>
+    <aside id="preview-controls" class="preview-controls" aria-label="釣果の演出プレビュー" hidden>
+      <div class="preview-heading">
+        <div class="preview-switch" role="group" aria-label="プレビューの内容">
+          <button id="preview-effects" class="text-button" type="button" aria-pressed="true">釣り演出</button>
+          <button id="preview-route" class="text-button" type="button" aria-pressed="false">船と景色</button>
+        </div>
+        <button id="preview-close" class="text-button" type="button">終了</button>
+      </div>
+      <div id="preview-tiers" class="preview-tiers"></div>
+      <div id="preview-boats" class="preview-boats" aria-label="船を選ぶ" hidden></div>
+      <p id="preview-status" role="status">レア度を選んで演出を試す</p>
+    </aside>
+    <form id="answer-form" class="answer-form" autocomplete="off" novalidate hidden>
+      <label for="answer" class="sr-only">答えを1つ入力</label>
+      <div class="answer-row">
+        <input name="answer" id="answer" placeholder="答えを1つ入力" maxlength="80" enterkeyhint="send" autocapitalize="off" spellcheck="false" aria-describedby="input-status" required>
+        <button id="submit" class="button primary submit" type="button">釣る</button>
+      </div>
+      <div class="answer-foot">
+        <span id="input-status" class="input-status"></span>
+        <span class="keyboard-hint" aria-hidden="true"><kbd>Enter</kbd> で釣る</span>
+        <button id="pass" class="text-button pass" type="button">パス<span class="icon skip" aria-hidden="true"></span></button>
+      </div>
+    </form>
+    <section id="result-banner" class="result-banner" aria-labelledby="result-heading" hidden>
+      <h1 id="result-heading">今日の航海記録</h1>
+      <p class="result-score"><strong id="final-score">0</strong><span>pt</span></p>
+      <p class="result-ship"><span aria-hidden="true">◆</span><strong id="final-ship"></strong></p>
+      <p id="final-sea" class="final-sea"></p>
+    </section>
+    <section id="results" class="results" aria-label="航海結果" hidden>
+      <div class="result-summary">
+        <p><span>正解</span><strong id="correct-count">0 / 8 問</strong></p>
+        <p><span>自己ベスト</span><strong id="best-score">0 pt</strong></p>
+        <span id="new-best" class="new-best" hidden>自己ベスト更新</span>
+      </div>
+      <ol id="result-list" class="result-list" aria-label="各問題の釣果"></ol>
+      <div class="result-goal">
+        <p id="result-next"></p>
+        <button id="result-collection" class="text-button" type="button">釣果図鑑</button>
+      </div>
+      <div class="share-actions">
+        <button id="copy" class="button primary" type="button"><span class="icon copy" aria-hidden="true"></span>結果をコピー</button>
+        <a id="x-share" class="button quiet" target="_blank" rel="noopener noreferrer" aria-label="Xで結果を共有">𝕏</a>
+        <a id="line-share" class="button quiet" target="_blank" rel="noopener noreferrer" aria-label="LINEで結果を共有">LINE</a>
+      </div>
+      <p id="share-status" class="share-status" role="status" hidden></p>
+      <div class="result-actions">
+        <button id="home" class="text-button" type="button">タイトルへ</button>
+        <button id="retry" class="text-button" type="button"><span class="icon replay" aria-hidden="true"></span>もう一度遊ぶ</button>
+      </div>
+    </section>
+    <p id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <header class="dialog-header">
+      <h2 id="dialog-title"></h2>
+      <form method="dialog"><button class="icon-button" type="submit" aria-label="閉じる"><span class="icon close" aria-hidden="true"></span></button></form>
+    </header>
+    <div id="dialog-content" class="dialog-content"></div>
+  </dialog>
+</body>
+</html>

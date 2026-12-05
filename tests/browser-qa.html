@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レア釣り航海のブラウザ検証</title>
+<style>
+  body { margin: 15px; color: #f1ead5; background: #152734; font: 15px/1.5 system-ui; }
+  h1 { margin: 0 0 8px; font-size: 20px; }
+  button { padding: 8px 12px; margin-bottom: 9px; }
+  main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 15px; }
+  iframe { display: block; border: 1px solid #617d89; max-width: 100%; }
+  pre { flex: 1; min-width: 270px; white-space: pre-wrap; margin: 5px 0; }
+</style>
+</head>
+<body>
+<h1>ブラウザ検証</h1>
+<button id="run" disabled>検証を実行</button>
+<main><div id="frame"></div><pre id="log" aria-live="polite">プレイ画面を読み込んでいます。</pre></main>
+<script type="module">
+import { dailyDate, evaluateAnswer, expedition, MAX_RUN_SCORE, RARITIES } from './js/quiz.js';
+import { BOATS, catchFor } from './js/fishing.js';
+import { catchTiming } from './js/scene/motion.js';
+import { WATERS } from './js/voyage.js';
+import { wreckTiming } from './js/scene/sharks.js';
+
+const mode = new URLSearchParams(location.search).get('mode') ?? 'desktop';
+const mobile = mode === 'mobile' || mode === 'effects-mobile' || mode === 'timer-mobile';
+const output = document.querySelector('#log');
+const button = document.querySelector('#run');
+const template = await (await fetch('./')).text();
+const key = 'rare-tide:run';
+
+function prelude(touch) {
+  const qa = { errors: [], sprites: {}, catches: {}, shadows: 0, sharks: 0, brokenBoat: 0, anglerPoses: new Set(), tones: 0, splashes: 0, peaks: [], score: [] };
+  window.__qa = qa;
+  window.addEventListener('error', event => qa.errors.push(event.message));
+  const nativeFrame = window.requestAnimationFrame.bind(window);
+  const nativeNow = performance.now.bind(performance);
+  const nativeDateNow = Date.now.bind(Date);
+  let clockOffset = 0;
+  Date.now = () => nativeDateNow() + clockOffset;
+  qa.jumpClock = ms => { clockOffset += ms; };
+  let render;
+  let renderTime = 0;
+  let controlled = false;
+  performance.now = () => controlled ? renderTime : nativeNow();
+  window.requestAnimationFrame = callback => {
+    if (callback.name !== 'bound draw') return nativeFrame(callback);
+    render = callback;
+    if (controlled) return 0;
+    return nativeFrame(time => {
+      if (controlled) return;
+      renderTime = time;
+      callback(time);
+    });
+  };
+  qa.drawFrames = duration => {
+    controlled = true;
+    renderTime = Math.max(renderTime, nativeNow());
+    for (let ms = 0; ms < duration; ms += 17) render(renderTime += 17);
+  };
+  const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+    const path = image.src ?? '';
+    const sprite = path.match(/\/boats\/([^/]+)\.png$/);
+    if (sprite) {
+      if (args.length === 8) qa.brokenBoat++;
+      qa.sprites[sprite[1]] = Math.max(qa.sprites[sprite[1]] ?? 0, args[2]);
+      const score = Number(document.getElementById('score').textContent.replaceAll(',', ''));
+      if (qa.score.at(-1) !== score) qa.score.push(score);
+    }
+    const catchSprite = path.match(/\/fish\/([^/]+)\.png$/);
+    if (catchSprite) qa.catches[catchSprite[1]] = (qa.catches[catchSprite[1]] ?? 0) + 1;
+    if (path.endsWith('/angler.png')) qa.anglerPoses.add(args[0] / 20);
+    if (image instanceof HTMLCanvasElement && this.canvas.id === 'world' && image.width !== this.canvas.width) qa.shadows++;
+    return drawImage.call(this, image, ...args);
+  };
+  const fillShape = CanvasRenderingContext2D.prototype.fill;
+  CanvasRenderingContext2D.prototype.fill = function (...args) {
+    if (this.canvas.id === 'world' && this.fillStyle === '#7292a5') qa.sharks++;
+    return fillShape.apply(this, args);
+  };
+  if (touch) {
+    const match = window.matchMedia.bind(window);
+    window.matchMedia = query => query === '(pointer: fine)' ? match('(width: 0px)') : match(query);
+  }
+  const BaseAudio = window.AudioContext;
+  if (!BaseAudio) return;
+  window.AudioContext = class MeteredAudio extends BaseAudio {
+    constructor() {
+      super();
+      this.analyser = this.createAnalyser();
+      this.analyser.fftSize = 1024;
+      this.analyser.connect(super.destination);
+      this.samples = new Float32Array(this.analyser.fftSize);
+      const meter = () => {
+        this.analyser.getFloatTimeDomainData(this.samples);
+        let peak = 0;
+        for (const sample of this.samples) peak = Math.max(peak, Math.abs(sample));
+        qa.peaks.push(peak);
+        if (qa.peaks.length > 1000) qa.peaks.shift();
+        requestAnimationFrame(meter);
+      };
+      requestAnimationFrame(meter);
+    }
+    get destination() { return this.analyser ?? super.destination; }
+    createOscillator() { qa.tones++; return super.createOscillator(); }
+    createBufferSource() { qa.splashes++; return super.createBufferSource(); }
+  };
+}
+
+sessionStorage.removeItem(key);
+localStorage.setItem('rare-tide:settings', JSON.stringify({ sound: true, reducedMotion: false }));
+const frame = document.createElement('iframe');
+frame.title = mobile ? 'スマートフォン幅のゲーム' : 'PCのゲーム';
+frame.width = mobile ? '390' : '1220';
+frame.height = mobile ? '844' : '794';
+const opening = '<head><base href="./"><scr' + 'ipt>(' + prelude.toString() + ')(' + mobile + ');</scr' + 'ipt>';
+frame.srcdoc = template.replace('<head>', opening);
+const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
+document.querySelector('#frame').append(frame);
+await loaded;
+
+const win = frame.contentWindow;
+const doc = frame.contentDocument;
+const qa = win.__qa;
+const $ = id => doc.getElementById(id);
+const input = $('answer');
+const questions = expedition(dailyDate()).questions;
+const value = id => Number($(id).textContent.replaceAll(',', ''));
+const state = () => JSON.parse(win.sessionStorage.getItem(key));
+const log = line => { output.textContent += line + '\n'; };
+let failures = 0;
+
+function check(condition, label, detail = '') {
+  if (!condition) failures++;
+  log((condition ? 'OK  ' : 'NG  ') + label + (detail ? '  ' + detail : ''));
+}
+
+const wait = delay => new Promise(resolve => setTimeout(resolve, delay));
+async function until(condition, message, limit = 4700) {
+  const start = performance.now();
+  while (!condition()) {
+    if (performance.now() - start > limit) throw new Error(message);
+    await wait(15);
+  }
+}
+
+function fill(text) {
+  input.focus();
+  input.value = text;
+  input.dispatchEvent(new win.InputEvent('input', { bubbles: true, data: text }));
+}
+function enter(extra = {}) {
+  input.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...extra }));
+}
+function answerAt(index, getBest) {
+  const question = questions[index];
+  const grade = question.answers.map(a => evaluateAnswer(question, a.name));
+  return grade.reduce((found, entry) => (getBest ? entry.gain > found.gain : entry.gain < found.gain) ? entry : found);
+}
+
+async function question(number, limit) {
+  await until(() => !$('mission').hidden && $('question-number').textContent.startsWith('第' + number + '問') &&
+    $('submit').getAttribute('aria-disabled') === 'false', '問題 ' + number + ' の表示を待機', limit);
+}
+async function result() {
+  await until(() => !$('results').hidden, '結果画面を待機');
+}
+
+async function desktopChecks() {
+  await question(1);
+  await until(() => qa.sprites.raft > 0, 'いかだの初期描画を待機');
+  check(value('seconds') === 20 && $('progress').childElementCount === 8 && $('ship-name').textContent === 'いかだ',
+    'いかだで全8問を開始、残り時間20秒');
+  const screen = $('world').getBoundingClientRect();
+  check(screen.width === 1220 && screen.height === 794 && $('world').width === 568, 'PCの画面全体に海を描画');
+
+  const startingDeadline = state().deadline;
+  fill('ここは誤答');
+  enter();
+  check(state().entries.length === 0 && state().deadline === startingDeadline && !input.readOnly &&
+    $('input-status').textContent.startsWith('不正解'), '誤答後も同じ問題で再回答できる');
+
+  const catches = [];
+  for (const [index] of questions.entries()) {
+    const entry = answerAt(index, true);
+    const fish = catchFor(entry, index);
+    if (index === 0) {
+      input.dispatchEvent(new win.CompositionEvent('compositionstart', { bubbles: true }));
+      fill(entry.entered);
+      enter({ isComposing: true });
+      input.dispatchEvent(new win.CompositionEvent('compositionend', { bubbles: true, data: entry.entered }));
+      enter();
+      check(state().entries.length === 0, 'IMEの変換中と確定直後にEnter送信を抑止');
+      await wait(110);
+    } else fill(entry.entered);
+    enter();
+    $('submit').click();
+    check(state().entries.length === index + 1 && input.readOnly, '釣り上げ中の多重送信を防止 ' + (index + 1) + '問目');
+    const timing = catchTiming(4, true);
+    if (!index) {
+      qa.drawFrames(timing.bite + timing.reel + timing.hold / 2);
+      check($('game').dataset.phase === 'hold' && $('catch-shout').textContent === 'せーの…' &&
+        $('spotlight').hidden && value('score') === 0, '伝説級は長く踏ん張ってから最後のタメ');
+      qa.drawFrames(timing.hold / 2 + 40);
+      check($('game').dataset.phase === 'breach' && $('catch-shout').textContent === 'よいしょ！',
+        'よいしょの掛け声で水面から大物が上がる');
+      qa.drawFrames(timing.breach + timing.countDelay + timing.count + 90);
+    } else {
+      qa.drawFrames(timing.bite + timing.reel + timing.hold + timing.breach + timing.countDelay + timing.count + 90);
+    }
+    await until(() => !$('spotlight').hidden && $('spotlight-fish').naturalWidth > 0, '大物のスポットライトを待機', 6500);
+    const lighting = win.getComputedStyle($('spotlight'));
+    const overlay = $('spotlight').getBoundingClientRect();
+    check($('spotlight-name').textContent === fish.name && $('spotlight-tier').textContent === 'LEGENDARY' &&
+      lighting.backgroundImage.includes('radial-gradient') && Number(lighting.opacity) >= .84 &&
+      value('score') === (index + 1) * 500 &&
+      overlay.width === 1220 && overlay.height === 794 && $('spotlight-answer').textContent === entry.canonical,
+      '暗転して伝説の大物と +500 pt を表示', fish.name);
+    catches.push(fish.id);
+    if (index === 0) await until(() => qa.peaks.some(peak => peak > .025), '効果音の波形を待機', 3500);
+    qa.drawFrames(timing.reveal + timing.upgrade + 160);
+    if (index < questions.length - 1) await question(index + 2, 5600);
+  }
+  await result();
+  check(new Set(catches).size === 3 && value('final-score') === MAX_RUN_SCORE && $('final-ship').textContent === '戦艦' &&
+    $('result-list').childElementCount === questions.length && $('correct-count').textContent === '8 / 8 問' &&
+    $('final-sea').textContent === WATERS.dreadnought.name,
+    '伝説の大物3種を釣り、全8問・4,000 pt・戦艦の結果を表示');
+  const spans = BOATS.map(boat => qa.sprites[boat.id]);
+  check(spans.every((span, i) => Number.isFinite(span) && (!i || span > spans[i - 1])),
+    '6種類すべての船をCanvasに描画して幅も増加', spans.join(' / ') + ' px');
+  check(qa.anglerPoses.size >= 2 && Object.keys(qa.catches).length === 3 && qa.score.length > 60,
+    '釣り人のポーズ・リールで上がる魚・途中の加点を描画');
+  check(qa.shadows > 100, '大物を引き上げる前に、水中の大きな魚影を描画');
+  const peak = Math.max(...qa.peaks);
+  check(qa.tones >= 65 && qa.splashes >= 8 && peak > .025, '水音と伝説のジングルの波形を計測', 'peak ' + peak.toFixed(3));
+  const share = new URL($('x-share').href).searchParams.get('text');
+  check(share.includes('4,000 pt') && share.includes('戦艦') && !share.includes(answerAt(0, true).canonical),
+    '共有文にスコアと船を載せ、回答を省く');
+  $('result-collection').click();
+  check($('dialog').open && doc.querySelectorAll('.collection-grid [data-unlocked="true"]').length >= 3,
+    '初めての大物が釣果図鑑に残る');
+  $('dialog').close();
+  $('retry').click();
+  await question(1);
+  check(value('score') === 0 && $('ship-name').textContent === 'いかだ' && state().entries.length === 0, '再挑戦はいかだから始まる');
+}
+
+async function mobileChecks() {
+  await question(1);
+  check(doc.documentElement.scrollWidth === 390 && $('world').getBoundingClientRect().height === 844, 'スマートフォン幅で横スクロールせずに海とクイズを表示');
+  frame.height = '381';
+  await until(() => $('answer-form').getBoundingClientRect().bottom <= 381, 'キーボード表示相当のサイズに変わるまで待機');
+  check($('prompt').getBoundingClientRect().bottom < input.getBoundingClientRect().top &&
+    input.getBoundingClientRect().bottom < 381, 'キーボード表示相当の高さで問題と入力欄を同時に表示');
+  fill('これは誤答');
+  $('submit').click();
+  check(!$('mission').hidden && $('input-status').textContent.startsWith('不正解'), 'タッチ操作を想定した再回答の導線');
+  frame.height = '844';
+  const ordinary = answerAt(0, false);
+  fill(ordinary.entered);
+  $('submit').click();
+  qa.drawFrames(790);
+  await until(() => !$('feedback').hidden, '通常の釣果を待機');
+  check($('spotlight').hidden && $('feedback-name').textContent === catchFor(ordinary, 0).name &&
+    $('feedback-gain').textContent === '+' + ordinary.gain + ' pt', '低レアの釣果は短い表示で加点');
+  qa.drawFrames(1950);
+  await question(2);
+  for (let number = 2; number <= 8; number++) {
+    $('pass').click();
+    if (number < 8) await question(number + 1);
+  }
+  await result();
+  check(value('final-score') === ordinary.gain && $('result-list').childElementCount === 8 &&
+    $('retry').getBoundingClientRect().bottom <= 844, 'スマートフォン幅で通常の釣果とパスを含む8問を完走');
+}
+
+async function timerChecks() {
+  await question(1);
+  fill(answerAt(0, true).entered);
+  enter();
+  qa.drawFrames(6_000);
+  await question(2);
+  check(value('score') === 500 && $('ship-name').textContent === '木造船', 'サメ襲来前に500ptと木造船を獲得');
+  const deadline = state().deadline;
+  fill('時間切れ確認用の誤答');
+  enter();
+  log('20秒の実時間タイマーとサメの接近を観測中');
+  await until(() => !$('shark-warning').hidden, '残り8秒でサメの警告が出るまで待機', 14_000);
+  qa.drawFrames(40);
+  check(value('seconds') <= 8 && qa.sharks > 0, '残り8秒から実際のサメを描画');
+  await until(() => $('mission').dataset.urgent === 'true', '残り3秒の警告を待機', 7_000);
+  check(value('seconds') <= 3 && !$('shark-warning').hidden, '残り3秒で危険な状態を強調');
+  await until(() => state().entries[1]?.wrecked, '時間切れを待機', 4_000);
+  const overtime = Date.now() - deadline;
+  check(state().entries[1].entered === '時間切れ確認用の誤答' && state().entries[1].lostScore === 500 &&
+    overtime >= 0 && overtime < 500 && input.readOnly, '20秒で回答を締め切り、失う得点を記録');
+  qa.drawFrames(540);
+  check(!$('wreck-notice').hidden && value('score') === 0 && qa.brokenBoat > 0 &&
+    $('wreck-loss').textContent.includes('500'), '船が割れる描画と500ptの消失を表示');
+  $('submit').click();
+  $('pass').click();
+  check(state().entries.length === 2, '沈没演出中は回答とパスの多重処理を防止');
+  qa.drawFrames(2_100);
+  await question(3);
+  check(value('score') === 0 && $('ship-name').textContent === 'いかだ' && value('seconds') === 20,
+    '次の問題で0pt・いかだ・残り20秒から再出発');
+  fill(answerAt(2, true).entered);
+  enter();
+  qa.drawFrames(6_000);
+  await question(4);
+  check(value('score') === 500 && $('ship-name').textContent === '木造船', '沈没後の正解で再び得点し、船が進化');
+  for (let number = 4; number < 8; number++) {
+    $('pass').click();
+    await question(number + 1);
+  }
+  $('settings').click();
+  const reduced = [...doc.querySelectorAll('.setting-row')].find(row => row.textContent.includes('アニメーション')).querySelector('input');
+  reduced.checked = true;
+  reduced.dispatchEvent(new win.Event('change', { bubbles: true }));
+  $('dialog').close();
+  qa.jumpClock(20_100);
+  await until(() => state().entries[7]?.wrecked, '最終問題の時間切れを待機');
+  qa.drawFrames(100);
+  check(value('score') === 0 && !$('wreck-notice').hidden && $('game').dataset.reduced === 'true',
+    '動きを抑える設定でも沈没と得点リセットが実行される');
+  qa.drawFrames(2_500);
+  await result();
+  check(value('final-score') === 0 && $('final-ship').textContent === 'いかだ' &&
+    doc.querySelectorAll('.result-row[data-wrecked="true"]').length === 2,
+    '最終問題で沈没しても、結果の得点と船を正しくリセット');
+  const share = new URL($('x-share').href).searchParams.get('text');
+  check(share.includes('0 pt') && share.includes('いかだ') && !share.includes('500 pt'),
+    '沈没後の共有スコアに失った得点を加算しない');
+}
+
+async function effectsChecks() {
+  const before = win.sessionStorage.getItem(key);
+  $('preview').click();
+  const buttons = [...$('preview-tiers').children];
+  check(!$('preview-controls').hidden && $('mission').hidden, '演出プレビューを開く');
+  for (const [index, tier] of RARITIES.entries()) {
+    buttons[index].click();
+    const timing = catchTiming(index, tier.points >= 100);
+    const shown = timing.bite + timing.reel + timing.hold + timing.breach;
+    qa.drawFrames(Math.max(17, shown - 65));
+    check(value('score') === 0 && $('spotlight').hidden, '正解の発表まで得点を伏せる ' + tier.name);
+    qa.drawFrames(85);
+    if (index >= 2) {
+      check(!$('spotlight').hidden && $('spotlight-tier').textContent === tier.name &&
+        $('spotlight-gain').textContent === '+0 pt', 'レアな正解と魚を先に見せる ' + tier.name);
+    }
+    qa.drawFrames(timing.countDelay + timing.count + 70);
+    check(value('score') === tier.points &&
+      $(index < 2 ? 'feedback-gain' : 'spotlight-gain').textContent === '+' + tier.points + ' pt',
+      '演出後のカウントアップで正しい得点に到達 ' + tier.name);
+    if (index >= 2) {
+      const text = $('spotlight-answer').getBoundingClientRect();
+      const picture = $('spotlight-fish').getBoundingClientRect();
+      const name = $('spotlight-name').getBoundingClientRect();
+      const gain = $('spotlight-gain').getBoundingClientRect();
+      const controls = $('preview-controls').getBoundingClientRect();
+      check(parseFloat(win.getComputedStyle($('spotlight-answer')).fontSize) > parseFloat(win.getComputedStyle($('spotlight-name')).fontSize) &&
+        text.bottom <= picture.top && picture.bottom <= name.top + 1 && name.bottom <= gain.top &&
+        $('spotlight-total').getBoundingClientRect().bottom < controls.top && text.top >= 0,
+        '回答・魚・得点を大きく表示し、重なりを防止 ' + tier.name);
+      check($('catch-particles').childElementCount === 38 && win.getComputedStyle($('spotlight')).backgroundImage.includes('radial-gradient'),
+        'レア度に合わせた粒子と光の演出 ' + tier.name);
+    }
+    qa.drawFrames(timing.reveal + timing.upgrade + 120);
+  }
+  buttons[0].click();
+  qa.drawFrames(580);
+  check($('feedback-name').textContent === 'ブーツ' && $('feedback-note').textContent === 'からん……' &&
+    $('spotlight').hidden && qa.anglerPoses.has(3), 'COMMONは空き缶とブーツが交互に出て釣り人が肩を落とす');
+  qa.drawFrames(900);
+  $('preview-route').click();
+  const routePanels = new Set();
+  const skies = new Set();
+  const routeButtons = [...$('preview-boats').children];
+  for (const [i, boat] of BOATS.entries()) {
+    routeButtons[i].click();
+    qa.drawFrames(65);
+    routePanels.add(win.getComputedStyle($('ship-status')).getPropertyValue('--deck-panel'));
+    const canvas = $('world');
+    const sample = canvas.getContext('2d').getImageData(0, 5, canvas.width, 40).data;
+    skies.add(sample.reduce((hash, n) => Math.imul(hash ^ n, 16777619), 2166136261));
+    check($('game').dataset.ship === boat.id && $('sea-name').textContent === WATERS[boat.id].name &&
+      value('score') === boat.min, '船と海域を同時に切り替え ' + boat.name);
+  }
+  check(routePanels.size === 6 && skies.size === 6 &&
+    win.getComputedStyle(doc.querySelector('.helm'), '::after').animationName === 'radar-sweep',
+    '6種類の景色と計器、戦艦のレーダーを表示');
+  check(win.sessionStorage.getItem(key) === before, '演出プレビューがプレイ記録を書き換えない');
+  $('preview-close').click();
+  check(!$('title').hidden && $('preview-controls').hidden, '終了でタイトルへ戻る');
+  $('settings').click();
+  const reduced = [...doc.querySelectorAll('.setting-row')].find(row => row.textContent.includes('アニメーション'))?.querySelector('input');
+  reduced.checked = true;
+  reduced.dispatchEvent(new win.Event('change', { bubbles: true }));
+  $('dialog').close();
+  $('preview').click();
+  buttons[4].click();
+  qa.drawFrames(450);
+  check(!$('spotlight').hidden && value('score') === 500 && $('game').dataset.reduced === 'true' &&
+    win.getComputedStyle($('catch-particles')).display === 'none' &&
+    win.getComputedStyle($('spotlight'), '::after').display === 'none' &&
+    win.getComputedStyle($('spotlight-answer')).animationName === 'none', '演出を抑える設定で揺れ・粒子・拡大を停止');
+  qa.drawFrames(1500);
+  $('preview-close').click();
+  $('settings').click();
+  reduced.checked = false;
+  reduced.dispatchEvent(new win.Event('change', { bubbles: true }));
+  $('dialog').close();
+  // Leave one real, frozen reveal visible for a visual review of the tested layout.
+  $('preview').click();
+  buttons[4].click();
+  qa.drawFrames(3100);
+  await until(() => qa.peaks.some(peak => peak > .01), '効果音の出力を待機');
+  const peak = Math.max(...qa.peaks);
+  check(qa.tones > 30 && peak > .01 && peak < .95, '効果音と加点音を出力し、ピークがクリップしない', 'peak ' + peak.toFixed(3));
+}
+
+button.disabled = false;
+button.addEventListener('click', async () => {
+  button.disabled = true;
+  output.textContent = '';
+  if (!mode.startsWith('effects')) $('start').click();
+  try {
+    await (mode.startsWith('effects') ? effectsChecks : mode.startsWith('timer') ? timerChecks : mobile ? mobileChecks : desktopChecks)();
+  } catch (error) {
+    check(false, error.message);
+  }
+  check(!qa.errors.length, 'ブラウザ実行エラーなし', qa.errors.join(' / '));
+  log('完了 / 失敗 ' + failures);
+});
+</script>
+</body>
+</html>
