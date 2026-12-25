@@ -20,7 +20,7 @@ header{top:5%;font-size:1.2cqw;letter-spacing:.1em;color:#ffd583}
 strong{font:bold 2.4cqw monospace;color:white}
 footer,#results{bottom:5%;width:63%;background:#17132bf5;box-shadow:0 0 0 .23cqw #ad7c66,0 0 0 .55cqw #110e22,0 .9cqw #070613;padding:1.35cqw 2cqw;font-size:1.3cqw}
 #prompt{font-size:1.7cqw;margin:.55em 0;white-space:normal}
-form{display:flex;gap:.65cqw}input{flex:1;background:#fff4dc;box-shadow:inset 0 3px #dbc4a4;cursor:text;outline-color:#ffa631}
+#feedback{color:#ffbf89;margin-top:.45em}#feedback:empty{display:none}.entry{display:flex;gap:.65cqw}input{flex:1;background:#fff4dc;box-shadow:inset 0 3px #dbc4a4;cursor:text;outline-color:#ffa631}
 #meta{display:flex;justify-content:space-between;color:#ffc971;font:bold 1.3cqw monospace}
 #rank{font:bold 3cqw monospace;letter-spacing:.09em}
 #detail{margin:.6em}#results{bottom:50%;transform:translate(-50%,50%);width:42%}
@@ -36,7 +36,7 @@ article{display:flex;justify-content:space-between;padding:.38em;border-bottom:1
 <footer hidden>
 <div id="ask"><div id="meta"><span id="step"></span><span id="timer"></span></div>
 <div id="prompt"></div>
-<form><input placeholder="答えを入力" aria-label="答え" autocomplete="off" maxlength="60"><button>回答する</button><button type="button" class="minor" id="skip">パス</button></form></div>
+<div class="entry"><input placeholder="答えを入力" aria-label="答え" autocomplete="off" maxlength="60"><button type="button" id="send">回答する</button><button type="button" class="minor" id="skip">パス</button></div><div id="feedback" role="status"></div></div>
 <div id="reveal" hidden><div id="rank"></div><div id="detail"></div><button id="next"></button></div>
 </footer>
 <section id="results" hidden><small>◆ EXPEDITION COMPLETE ◆</small><div id="total"></div><div id="rows"></div><button id="again">もう一度遊ぶ</button></section>
@@ -111,11 +111,100 @@ function surface(t){
 const layers=[
  [0,'苔むす坑道','#141329','#2e3447','#456060','#93ffb4'],
  [200,'蒼晶の洞窟','#0a102b','#1d3050','#28547b','#60edff'],
- [550,'紫紺の遺跡','#140e29','#37204e','#623477','#ec91ff'],
- [1050,'獄炎の神殿','#200e21','#4f1c33','#902b31','#ff772f'],
- [1800,'深淵の王座','#090719','#281631','#6a2848','#ffcc59']
+ [550,'帝国の遠景','#140e29','#37204e','#623477','#ec91ff'],
+ [1050,'紅蓮の城塞','#200e21','#4f1c33','#902b31','#ff772f'],
+ [1800,'深淵の帝都','#090719','#281631','#6a2848','#ffcc59']
 ]
-function cave(scroll,L,t){
+// Parallax layers approach the camera at different rates. The rope stays in the foreground.
+function empire(m,t,gem){
+ const open=clamp((m-300)/480)
+ if(!open)return
+ const near=clamp((m-300)/3700)
+ ctx.save()
+ ctx.globalAlpha=open
+ const sky=ctx.createLinearGradient(0,0,0,222)
+ sky.addColorStop(0,'#09081c')
+ sky.addColorStop(.44,'#532653')
+ sky.addColorStop(.76,'#ff7139')
+ sky.addColorStop(1,'#37112c')
+ box(0,0,480,270,sky)
+ const sun=24+near*64
+ halo(240,98,120,'#ff884caa')
+ disk(240,98,Math.floor(sun),'#ffcb73')
+ disk(240,98,Math.floor(sun)-3,'#8c3546')
+ for(let k=0;k<36;k++){
+  const a=k*Math.PI/18+t*.032
+  box(239+Math.cos(a)*(sun+6),97+Math.sin(a)*(sun+6),2,2,'#ffce7c')
+ }
+ for(let layer=0;layer<2;layer++){
+  const scale=.72+near*(.4+layer*.55)
+  ctx.save()
+  ctx.translate(240,156+layer*30-near*20)
+  ctx.scale(scale,scale)
+  for(let i=-24;i<=24;i++){
+   const h=16+Math.floor(rand(i+layer*66)*72),x=i*14
+   const c=layer?'#301633':'#672749'
+   box(x,-h,13,h+60,c)
+   box(x+3,-h-5,7,5,c)
+   box(x+6,-h-16,1,14,c)
+   for(let j=6;j<h;j+=7){
+    if(rand(i*71+j)>.4)box(x+3,-h+j,2,3,'#ffa556')
+    if(rand(i*31+j)>.6)box(x+8,-h+j,2,3,'#ffdf8a')
+   }
+  }
+  ctx.restore()
+ }
+ const scale=.42+1.77*Math.pow(near,.72)
+ ctx.save()
+ ctx.translate(240,157+near*40)
+ ctx.scale(scale,scale)
+ const wall='#1a1029',gold='#ffb550'
+ function spire(x,h,w){
+  box(x-w,-h,2*w,h+160,wall)
+  box(x-w,-h,3,h,'#69304a')
+  box(x+w-2,-h,2,h,'#9e4350')
+  for(let k=0;k<w+5;k++){
+   box(x-k,-h-(w+4-k)*2,2*k+1,3,wall)
+   box(x-k,-h-(w+4-k)*2,1,2,gold)
+  }
+  box(x,-h-w*2-19,1,15,gold)
+  disk(x,-h-w*2-19,2,gem)
+  halo(x,-h-w*2-19,11,gem+'99')
+  for(let y=-h;y<0;y+=19){
+   box(x-w-2,y,w*2+4,3,'#793448')
+   box(x-w-2,y,w*2+4,1,gold)
+   for(let j=-w+5;j<w-2;j+=6){
+    box(x+j,y+5,2,8,'#e94e31')
+    box(x+j,y+6,1,5,'#ffdf8b')
+   }
+  }
+ }
+ spire(0,88,19)
+ for(const s of [-1,1]){
+  spire(s*31,61,11)
+  spire(s*67,47,14)
+  spire(s*102,69,12)
+ }
+ box(-220,-25,440,180,wall)
+ for(let i=-210;i<210;i+=24){
+  box(i,-31,13,7,wall)
+  box(i,-31,13,1,gold)
+  disk(i+6,-8,7,'#b53435')
+  box(i-1,-8,15,63,'#b53435')
+  box(i+4,-9,5,55,'#ff953b')
+ }
+ box(-220,-23,440,2,gold)
+ disk(0,-13,24,wall);disk(0,-13,19,gold);disk(0,-13,17,'#090817')
+ box(-17,-13,35,160,'#090817')
+ for(const s of [-1,1]){
+  spire(s*46,38,10)
+  box(s*46-5,-35,11,31,'#b01c38')
+  for(let i=-4;i<=4;i++)box(s*46+i,-22+Math.abs(i),1,9-2*Math.abs(i),gold)
+ }
+ ctx.restore()
+ ctx.restore()
+}
+function cave(scroll,L,t,m){
  const [,name,dark,rock,edge,gem]=L
  box(0,0,480,270,dark)
  for(let i=0;i<12;i++){
@@ -124,21 +213,14 @@ function cave(scroll,L,t){
   for(let k=-1;k<4;k++)box(x-4,k*96-y,23,8,rock+'88')
  }
  halo(240,98,144,edge+'96')
- if(L[0]>=550){
-  for(let s of [-1,1]){
-   for(let k=0;k<22;k++){
-    box(240+s*(30+k*2)-3,47-k,7,38+k,rock)
-    box(240+s*(15+k)-3,73+k*.44,6,4,gem)
-   }
-   halo(240+s*26,78,23,gem+'88')
-  }
- }
+ empire(m,t,gem)
+ const opening=clamp((m-320)/1100)
  for(let side of [0,1]){
   ctx.save()
   if(side){ctx.translate(480,0);ctx.scale(-1,1)}
   for(let j=-1;j<16;j++){
    let row=j+Math.floor(scroll/19),i=row+side*701,y=j*19-scroll%19
-   let w=103+Math.sin(i*.46)*20+rand(i)*22
+   let w=103-85*opening+Math.sin(i*.46)*15+rand(i)*22
    box(0,y,w,20,rock)
    for(let x=w;x>0;){
     let a=18+Math.floor(rand(i+x)*25)
@@ -242,13 +324,15 @@ function ask(){
  $('#reveal').hidden=true
  $('#step').textContent='QUESTION  0'+(log.length+1)+' / 08'
  $('#prompt').textContent=questions[log.length].prompt
+ composing=false;$('#feedback').textContent=''
  $('input').value='';$('input').focus()
 }
 function submitResult(result){
  if(phase!=='ask')return
  if(performance.now()/1000-since>=20)result=noAnswer('timeout')
  if(result.outcome==='wrong'){
-  $('#step').textContent='もう一度！　別の答えを試そう'
+  $('#feedback').textContent='正解リストにありません。表記を変えるか、別の答えを試してね。'
+  $('input').focus()
   $('input').select();return
  }
  $('footer').hidden=true
@@ -256,9 +340,35 @@ function submitResult(result){
  duration=drop ? .78+drop/560:.18
  setPhase('fall')
 }
-$('form').onsubmit=e=>{
+const field=$('input')
+let composing=false
+field.oncompositionstart=()=>{composing=true}
+field.oncompositionend=()=>{composing=false}
+field.oninput=()=>$('#feedback').textContent=''
+function sendAnswer(){
+ if(phase!=='ask')return
+ const raw=field.value.trim()
+ if(!raw){
+  $('#feedback').textContent='答えを入力してください'
+  field.focus()
+  return
+ }
+ const q=questions[log.length]
+ let result=evaluateAnswer(q,raw)
+ if(result.outcome==='wrong'){
+  const cleaned=raw.normalize('NFKC').replace(/[。、.!！\s]+$/u,'').replace(/(?:だと思います|です|だよ)$/u,'')
+  result=evaluateAnswer(q,cleaned)
+  if(result.outcome==='wrong'&&q.answers.every(a=>a.name.endsWith('県'))){
+   result=evaluateAnswer(q,cleaned.replace(/(?:県|けん|ケン)$/u,''))
+  }
+ }
+ submitResult(result)
+}
+$('#send').onclick=sendAnswer
+field.onkeydown=e=>{
+ if(e.key!=='Enter'||e.isComposing||composing||e.keyCode===229||e.repeat)return
  e.preventDefault()
- if(phase==='ask'&&$('input').value.trim())submitResult(evaluateAnswer(questions[log.length],$('input').value))
+ sendAnswer()
 }
 $('#skip').onclick=()=>submitResult(noAnswer('pass'))
 function reveal(){
@@ -293,7 +403,7 @@ function draw(ms){
  const pulse=clamp(1-(t-hit)/.75)**2
  ctx.save()
  ctx.translate(x,y);ctx.scale(1+pulse*.29,1+pulse*.29);ctx.translate(-x,-y)
- cave(shift+distance*1.8,L,t)
+ cave(shift+distance*1.8,L,t,distance)
  if(enter<1){
   ctx.save();ctx.translate(0,-shift);surface(t)
   box(0,176,202,98,'#151128');box(278,176,202,98,'#151128')
