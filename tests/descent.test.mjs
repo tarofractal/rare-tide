@@ -22,7 +22,7 @@ function game(phone=false){
     ...quiz, document:{createElement:()=>({getContext:()=>ctx}),querySelector:get,addEventListener:noop},window:{addEventListener:noop,matchMedia:()=>({matches:phone})},
     performance:{now:()=>now},requestAnimationFrame:f=>{frame=f},Image:class{naturalWidth=971}
   }
-  const api=runInNewContext(source+'\n;({grip, viewAt, ask, get phase(){return phase},get depth(){return depth}, swingLimit,setPack(q){questions=q}})',sandbox)
+  const api=runInNewContext(source+'\n;({grip, viewAt, farY, isQuiet, get sparkCount(){return particles.length}, ask, get phase(){return phase},get depth(){return depth}, swingLimit,setPack(q){questions=q}})',sandbox)
   const tick=ms=>frame(now+=ms)
   get('#start').onclick()
   tick(500);tick(1300)
@@ -36,6 +36,7 @@ test('Eight rounds resolve only after movement, preserve depth on misses and all
     api.setPack(pack)
     let sum=0
     for(const [i,q] of pack.entries()){
+      const previous=sum
       if(i===3) tick(20100)
       else if(i===5) get('#skip').onclick()
       else{
@@ -57,7 +58,14 @@ test('Eight rounds resolve only after movement, preserve depth on misses and all
       tick(2100)
       assert.equal(api.phase,'land')
       assert.equal(api.depth,sum)
-      tick(600);tick(500)
+      const firstView=sum>=1600&&previous<1600
+      tick(600)
+      if(firstView){
+        assert.equal(api.phase,'land')
+        assert.equal(get('#reveal').hidden,true)
+        tick(1500)
+      }
+      tick(500)
       assert.equal(api.phase,'reveal')
       get('#next').onclick()
     }
@@ -98,4 +106,41 @@ test('Portrait limits swing and accepts a touch release without opening the keyb
   assert.ok(api.grip().x>500&&api.grip().x<605)
   canvas.onpointerup(event)
   assert.equal(focused,false)
+})
+
+test('The distant city moves continuously through all 4,000 metres',()=>{
+  const {api}=game()
+  let previous=api.farY(0)
+  for(let m=1;m<=4000;m++){
+    const y=api.farY(m)
+    assert.ok(y>previous && y-previous<.403,'the far layer moves more slowly than the galleries')
+    previous=y
+  }
+})
+
+test('Only rare or better answers trigger the celebration after landing',()=>{
+  for(const [name,gain] of [['山梨',50],['山形',100],['山口',200],['岡山',350],['和歌山',500],['',0]]){
+    const {api,tick,get}=game(true)
+    api.setPack(QUESTION_PACKS[0])
+    get('input').value=name
+    get(name?'#send':'#skip').onclick()
+    assert.equal(api.phase,'fall')
+    assert.equal(api.isQuiet(),false)
+    if(gain){
+      tick(470)
+      const metres=parseInt(get('#metres').textContent,10)
+      assert.ok(metres>0 && metres<gain)
+      assert.equal(get('#reveal').hidden,true)
+    }
+    tick(2100)
+    assert.equal(api.phase,'land')
+    assert.equal(api.depth,gain)
+    assert.equal(get('#reveal').hidden,true)
+    tick(600)
+    assert.equal(api.phase,'reveal')
+    assert.equal(api.isQuiet(),gain<=100)
+    assert.equal(api.sparkCount===0,gain<=100)
+    assert.equal(get('#hud').hidden,gain>100)
+    if(gain===50||gain===100)assert.equal(get('#gain').textContent,'↓ '+gain+' m')
+  }
 })
