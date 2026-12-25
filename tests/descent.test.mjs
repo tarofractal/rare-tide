@@ -22,7 +22,7 @@ function game(phone=false){
     ...quiz, document:{createElement:()=>({getContext:()=>ctx}),querySelector:get,addEventListener:noop},window:{addEventListener:noop,matchMedia:()=>({matches:phone})},
     performance:{now:()=>now},requestAnimationFrame:f=>{frame=f},Image:class{naturalWidth=971}
   }
-  const api=runInNewContext(source+'\n;({grip, viewAt, farY, isQuiet, sightings, frightAt, zoneAt, wildlife, get sparkCount(){return particles.length}, ask, get phase(){return phase},get depth(){return depth}, swingLimit,setPack(q){questions=q}})',sandbox)
+  const api=runInNewContext(source+'\n;({grip, viewAt, farY, isQuiet, batPaths, sightings, frightAt, zoneAt, wildlife, get sparkCount(){return particles.length}, ask, get phase(){return phase},get depth(){return depth}, swingLimit,setPack(q){questions=q}})',sandbox)
   const tick=ms=>frame(now+=ms)
   get('#start').onclick()
   tick(500);tick(1300)
@@ -148,6 +148,8 @@ test('Only rare or better answers trigger the celebration after landing',()=>{
 test('The meadow leads to a bare cave, bats, falls and a spider before the ruins',()=>{
   for(const phone of [false,true]){
     const {api}=game(phone)
+    assert.equal(api.batPaths.length,3)
+    assert.ok(api.batPaths.every(([offset])=>Math.abs(offset)>.21))
     assert.deepEqual(Array.from([0,350,600,850,1150,1600],api.zoneAt),
       ['草原の洞穴','コウモリの広間','地底の大瀑布','大蜘蛛の巣','崩れた参道','失われた帝都'])
     assert.deepEqual(Array.from(api.sightings.slice(0,4),pair=>pair[1]),['bat','spider','scorpion','serpent'])

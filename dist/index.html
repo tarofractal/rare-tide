@@ -406,15 +406,15 @@ function paintMeadow(){
   r(x-6,y+4,round(.64*w),1,'#f0fefe')
   r(x+w-12,y+4,20,1,'#d7f5fa')
  }
- for(const a of [[-12,35,84],[83,47,80],[134,54,55],[167,74,33],[257,47,69],[210,73,49],[18,75,104]])cloud(...a)
+ for(const a of [[-12,35,84],[101,53,64],[257,47,69],[214,73,42]])cloud(...a)
  // Three mountain ridges, with little streaks of snow and light.
  for(let x=0;x<320;x++){
-  const h=round(62+abs(x-182)*.38+6*sin(x*.077)+2*sin(x*.42)+rand(x)*3)
+  const h=round(62+abs(x-182)*.38+6*sin(x*.077)+sin(x*.42)+rand(x))
   const h2=round(72+abs(x-279)*.32+4*sin(x*.1)+3*rand(x))
   for(const [a,u] of [[h,182],[h2,279]]){
    r(x,a,1,60,x<u?'#6abbca':'#67b3c9')
    r(x,a,1,max(0,77-a+rand(x+43)*5),x<u?'#e7ffeb':'#c4e9e5')
-   if(x%4===0)line(x,a+6,x-7,a+17,'#a1d9d73b',2)
+   if(x%13===0)line(x,a+6,x-4,a+11,'#a1d9d727',1)
   }
   const y=round(96+9*sin(x*.059)+2*sin(x*.18))
   r(x,y,1,49,'#4799a1')
@@ -431,7 +431,7 @@ function paintMeadow(){
    if(a>2)r(u-2,v-a-1,3,1,'#9fc749')
   }
  }
- for(let j=0;j<61;j++)tree(j*6,113+round(sin(j*.56)*4),round(2+rand(j)*4))
+ for(let j=0;j<31;j++)tree(j*11,113+round(sin(j*.56)*4),round(2+rand(j)*4))
  for(let x=0;x<320;x++){
   const y=round(113+5*sin(x*.029)+rand(x))
   r(x,y,1,36,'#a4ce48')
@@ -439,13 +439,13 @@ function paintMeadow(){
   r(x,y+7+sin(x*.05)*4,1,4,'#82bd38')
   r(x,y+13+sin(x*.03)*5,1,14,'#68aa36')
  }
- for(let j=0;j<920;j++){
+ for(let j=0;j<127;j++){
   const x=round(rand(j+23)*320),y=round(116+rand(j)*19)
   r(x,y,1+rand(j)*3,1,['#d2ec5e','#acd94c','#5d9d3a','#f8e260','#fff7b3'][j%5])
  }
- tree(285,122,13);tree(302,125,18);tree(137,120,8);tree(125,123,13)
+ tree(285,122,13);tree(302,125,18);tree(122,120,8)
  // Leaves framing the open view over the plain.
- for(let j=0;j<100;j++){
+ for(let j=0;j<54;j++){
   const x=round(rand(j+480)*135),y=round(58-.47*x+sin(x*.058)*7-rand(j)*40),a=round(4+rand(j+552)*11)
   d(x,y,a,'#164449');d(x,y-3,a-2,j%2?'#29704a':'#438e42')
   if(j%2)r(x-4,y-a,6,2,'#85bc39')
@@ -456,27 +456,23 @@ function grove(t,shift){
  ctx.save();ctx.translate(0,-round(shift))
  prairie??=paintMeadow()
  ctx.drawImage(prairie,0,0,960,540)
- for(let i=0;i<5;i++){
-  const x=343+(t*11+i*91)%568,y=102+48*sin(i*.86+t*.21),k=3+sin(t*4.4+i)*4
+ for(let i=0;i<2;i++){
+  const x=396+(t*7+i*51)%514,y=102+48*sin(i*.86+t*.21),k=3+sin(t*4.4+i)*4
   link(x-6,y-k,x,y,2,'#33637a');link(x+6,y-k,x,y,2,'#33637a')
- }
- for(let i=0;i<23;i++){
-  const x=rand(i+300)*960+sin(t*.91+i)*7,y=352+30*rand(i)+8*sin(t*.92+i)
-  box(x,y,3,3,'#fff6a6')
  }
  ctx.restore()
  earth(t,shift)
  ctx.save();ctx.translate(0,-round(shift))
- for(let j=0;j<39;j++){
+ for(let j=0;j<13;j++){
   const x=round(rand(j+300)*960)
-  if(x>580&&x<757)continue
+  if(x>422&&x<757)continue
   const y=387+round(rand(j+90)*21),u=x+sin(t*2+j)*4
   link(x,415,u,y,2,'#418036')
   const c=j%3===0?'#ff7351':j%3===1?'#fffbe3':'#ffe557'
   box(u-5,y,10,4,c);box(u-2,y-3,4,10,c);box(u-1,y+1,3,3,'#d87c29')
  }
- for(let j=0;j<3;j++){
-  const x=470+175*j+sin(t*1.4+j)*40,y=307+34*sin(t*2.2+j)+10*cos(t*3)
+ for(let j=0;j<1;j++){
+  const x=855+175*j+sin(t*1.4+j)*40,y=307+34*sin(t*2.2+j)+10*cos(t*3)
   const w=2+round(5*abs(cos(t*10)))
   box(x-w,y-3,w,6,'#fff59a');box(x+1,y-4,w,6,'#fffdf0');box(x,y,2,6,'#944734')
  }
@@ -527,16 +523,16 @@ function earth(t,shift){
    }
   }
   function ceilRock(x,j){return round(5*sin(x*.034+j)+3*sin(x*.109+j)+4*rand(x+j))}
-  for(let i=0;i<rim;i+=2){
+  for(let i=0;i<rim;i+=3){
    const y=406+round(3*sin(i*.075)+rand(i)*5)
    box(i,y,2,9+rand(i)*19,'#347929')
    box(i,y-3,2,6+rand(i)*6,'#8cc93b')
    box(i,y-4,2,3,'#e4ed48')
-   let h=(rand(i+2)**4)*21+2
+   let h=(rand(i+2)**5)*13+2
    for(let j=0;j<h;j+=2)box(i+sin(t*2+i*.015)*j*.26,y-j,2,2,j>h-3?'#f4b741':'#7abb2d')
-   if(rand(i+7)>.91){box(i-1,y-h-2,5,3,'#ff7851');box(i,y-h-3,2,2,cream)}
+   if(rand(i+7)>.977){box(i-1,y-h-2,5,3,'#ff7851');box(i,y-h-3,2,2,cream)}
   }
-  for(let i=0;i<17;i++){
+  for(let i=0;i<6;i++){
    const x=rim-rand(i+10)*125,h=12+rand(i)*76
    for(let j=0;j<h;j+=2){
     const dx=x+3*sin(.13*j+i)
@@ -565,7 +561,7 @@ function earth(t,shift){
   box(dx-5,j,10,2,ink);box(dx-3,j,6,2,(j+1)%10<5?'#f5ba62':'#be6930');box(dx-3,j,1,2,cream)
  }
  glow(670,505,80,'#18d4ff42')
- for(let i=0;i<12;i++)box(612+rand(i)*110,540-(t*28+i*31)%113,2,3,'#8afff1')
+ for(let i=0;i<5;i++)box(612+rand(i)*110,540-(t*28+i*31)%113,2,3,'#8afff1')
  ctx.restore()
 }
 // Jagged underside of the entrance. These slabs share the gantry's displacement.
@@ -603,7 +599,7 @@ function overhang(shift,t){
 const strata=[]
 const cityOffset=200,cityDepth=1600
 const relicLamps=[[275,466],[130,491],[241,534],[139,603],[220,648],[254,676],[84,703],[308,712]]
-const falls=[[122,241,315],[147,231,311],[163,236,313],[224,243,317],[234,247,314],[267,242,318]]
+const falls=[[145,231,311],[155,236,313],[234,247,314]]
 // Keep every plane moving as the shaft widens at the cave mouth.
 const farY=m=>85+.19*m+27*(1-Math.exp(-m/220))+.063*(m-1480+Math.hypot(m-1480,180))/2
 const coal='#100f21'
@@ -666,7 +662,7 @@ function fieldCanvas(w,h){
    rect(x-d,y-h,2*d+1,h+1,stone)
    for(let u=-d+1;u<d;u+=d<9?3:4){
     rect(x+u,y-h+1,1,h-1,trim)
-    if(rand(x+y+u)>(w>=18?.35:.72))rect(x+u+1,y-h+2,d<9?1:2,max(1,h-3),light)
+    if(rand(x+y+u)>(w>=18?.43:.84))rect(x+u+1,y-h+2,d<9?1:2,max(1,h-3),light)
    }
    rect(x-d-1,y,d*2+3,1,trim)
    y-=h+3
@@ -725,8 +721,8 @@ function imperialDepths(){
  }
  // Fine spray over the pools and drifting light from an opening in the roof.
  for(const [floorY,cap,shade,edge] of [[132,0,'#403c39','#534c42'],[234,121,'#183759','#204867'],[340,233,'#25224e','#413368']]){
-  for(let k=0;k<27;k++){
-   const x=k*16+round(rand(k+cap)*8),h=round(15+rand(k+cap)*48)
+  for(let k=0;k<18;k++){
+   const x=k*24+round(rand(k+cap)*8),h=round(15+rand(k+cap)*48)
    crag(x,floorY,10+floor(rand(k)*24),-h,shade,edge,k+cap)
    crag(x,cap+round(6*sin(.078*x)+rand(k)*8),11+floor(rand(k+1)*14),h*.8,shade,edge,k+cap+7)
   }
@@ -841,7 +837,7 @@ function imperialDepths(){
   r(223+s*46,314,5,54,'#923042')
   r(225+s*46,314,1,46,'#f38742')
  }
- for(let i=0;i<390;i+=13){
+ for(let i=0;i<390;i+=25){
   const h=5+rand(i+3)*17
   r(i,333-h,11,h,'#32162d')
   roof(i+5,round(330-h),7,coal,'#843342')
@@ -861,17 +857,17 @@ function imperialDepths(){
    if(j%15<9)r(a+w-2,y+j,1,1,'#ffa745')
   }
  }
- for(let y of [384,449,503,574]){
+ for(let y of [384,475,574]){
   spires(0,400,y+23,44,'#431634','#ffad48')
   for(let j=0;j<11;j++){
    const x=round(38*j+sin(y)*16),base=round(y+17*sin(j*1.31+y))
    rock(x-14,base,29,76,'#1e1028','#441832')
    tower(x,base,8,j%3+1,coal,'#893537','#ffa638')
-   if(j%2===0)lava(x-9,base+1,74,5)
+   if(j%4===0)lava(x-9,base+1,74,5)
   }
   arch(-12,y+10,35,12,54,'#170f22','#823031','#ffce77')
  }
- for(const x of [53,134,261,337]){
+ for(const x of [134,261]){
   lava(x,390,191,9)
   roof(x+4,389,13,coal,'#9d4540')
  }
@@ -937,14 +933,14 @@ function caveWalls(plane){
    const rough=sin(z*.028)*16+cos(z*.095)*9+sin(z*.252)*4+rand(floor(z/4))*7
    const constrict=smooth((y-468)/130)
    const opening=smooth((y-635)/113)
-   return round((94+constrict*54+rough+32*(1-smooth((y-90)/180))-31*smooth((y-120)/160)*(1-smooth((y-340)/100)))*(1-opening)+opening*10)
+   return round((88+constrict*45+rough+27*(1-smooth((y-90)/180))-31*smooth((y-120)/160)*(1-smooth((y-340)/100)))*(1-opening)+opening*10)
   }
   for(let y=0;y<753;y++){
    const w=edge(y)
    const cold=smooth((y-155)/215),ember=smooth((y-443)/212)
    const c=tint(tint('#102e3d','#171938',cold),'#241329',ember)
    const lip=tint(tint('#235363','#343365',cold),'#844039',ember)
-   const band=round(5+4*sin(y*.31)+rand(floor(y/4))*7)
+   const band=round(6+3*sin(y*.14)+rand(floor(y/8))*3)
    r(0,y,w,1,c)
    r(w-band,y,band,1,lip)
    r(w-band+1,y,band*.59,1,c)
@@ -953,8 +949,8 @@ function caveWalls(plane){
    if(y%28===0)r(w-36,y,31,1,'#5d669145')
   }
   // Bands, hollows and rock teeth hanging below individual outcrops.
-  for(let i=0;i<14;i++){
-   const z=15+i*45+side*23,far=edge(z)+(i%3===0?22:9)
+  for(let i=0;i<8;i++){
+   const z=11+i*83+side*34,far=edge(z)+(i%3===0?22:9)
    const accent=z<219?'#38767a':z<495?'#474473':'#81413e'
    for(let x=8;x<far;x++){
     const y=z+round(3*sin(x*.17)+2*rand(floor(x*.3)))
@@ -962,7 +958,7 @@ function caveWalls(plane){
     r(x,y,1,d,'#0d1326');r(x,y,1,2,accent)
     if(x%4===0)r(x,y+2,1,d*.8,'#1c203a')
    }
-   if(z<204)for(let x=60;x<far;x+=5){
+   if(z<204)for(let x=66;x<far;x+=16){
     const l=round(11+rand(x+i)*39)
     for(let k=0;k<l;k++){
      const u=x+round(2*cos(k*.2))
@@ -970,7 +966,7 @@ function caveWalls(plane){
      if(k%9===0)r(u-1,z+k,3,3,'#3a8b75')
     }
    }
-   if(z>215&&z<475)for(let j=0;j<9;j++){
+   if(z>215&&z<440&&i%2===side)for(let j=0;j<4;j++){
     const x=far-3-floor(rand(j+z)*30),h=floor(5+rand(j*7+z)*16)
     for(let t=0;t<h;t++){
      const w=round(2*t/h),u=round(x+.22*t*sin(j))
@@ -1037,7 +1033,7 @@ function galleries(){
    r(w-3,y,3,1,edge)
    if(y%7===0)r(w-19,y,17,1,'#0a1326')
   }
-  for(let j=8;j<19;j++){
+  for(let j=8;j<19;j+=2){
    const y=96+j*95+side*20,x=56+floor(rand(j+side*37)*43)
    const trim='#8d433b'
    const light='#ffbd58'
@@ -1047,7 +1043,7 @@ function galleries(){
    if(j%3===0){
     tower(x-18,y-1,10,2,coal,trim,'#ffb856')
    }else{
-    for(let k=0;k<10;k++){
+    for(let k=0;k<4;k++){
      const u=round(x-37*rand(j*67+k)),h=round(7+23*rand(k*42+j))
      for(let a=0;a<h;a++){
       let w=round(3*a/h)
@@ -1131,7 +1127,7 @@ function galleries(){
    p.clearRect(i-w,y+v,2*w,1)
    r(i-w-2,y+v,2,1,'#604735')
   }
-  for(let j=0;j<80;j++){
+  for(let j=0;j<27;j++){
    const u=round(360*rand(y+j))
    if(abs(u-crack)<23)continue
    const height=round(2+rand(u)*7)
@@ -1148,13 +1144,13 @@ function galleries(){
  }
 
  // Suspended iron chains at the mouths of successive shafts.
- for(let k=0;k<6;k++){
-  const start=929+k*190
+ for(let k=0;k<3;k++){
+  const start=962+k*380
   for(let x=0;x<360;x+=2){
    const y=round(start+34*sin(PI*x/360))
    r(x,y,3,2,'#0d1020')
    if(x%6===0)r(x,y,2,1,'#a3523b')
-   if(x%40===0){
+   if(x%90===0){
     r(x,y,1,8,coal);r(x-2,y+8,5,8,coal)
     r(x-1,y+9,3,5,'#fd943d');r(x,y+9,1,4,cream)
    }
@@ -1198,7 +1194,7 @@ function caveRim(t,m,entry,velocity){
       box(u-4,y+j,5,4,edge)
       if(j===0)box(u-21,y,21,2,edge)
      }
-     if(wallDepth>350&&seed%5===0){
+     if(wallDepth>350&&seed%15===0){
       for(let j=0;j<3;j++){
        const h=9+rand(j+seed)*22
        for(let v=0;v<h;v+=3){
@@ -1214,7 +1210,7 @@ function caveRim(t,m,entry,velocity){
     box(w-16,y,16,32,'#141329');box(w-5,y,6,31,edge)
     box(w-34,y,36,4,'#211c31')
     if(seed%3===0)box(w-4,y+3,3,8,torch)
-    if(seed%6===0){
+    if(seed%13===0){
      const end=w+round(39*aperture)
      link(w-27,y+61,end-13,y+9,8,coal)
      box(w-40,y,end-w+50,12,coal)
@@ -1231,11 +1227,11 @@ function caveRim(t,m,entry,velocity){
    box(cable-4,y,10,14,'#070a16');box(cable-2,y+2,6,10,edge)
    box(cable-1,y+3,4,8,coal);box(cable,y+9,3,11,'#050814');box(cable+2,y+9,1,7,'#995244')
   }
-  // Survey marks are fixed to the wall at exactly 100 metre intervals.
+  // Survey marks are fixed to the wall at 200 metre intervals.
   const first=max(1,Math.floor((scroll-246)/242))
   for(let mark=first;mark<=first+4;mark++){
    const y=round(218+mark*242-scroll)
-   if(y< -20||y>570||mark>40||side!==mark%2)continue
+   if(y< -20||y>570||mark>40||mark%2||side!==mark/2%2)continue
    const x=cable+(side?4:-4)
    ctx.save();ctx.translate(x,y)
    if(side)ctx.scale(-1,1)
@@ -1251,17 +1247,17 @@ function caveRim(t,m,entry,velocity){
   ctx.restore()
  }
  // Slow ash, close falling debris and shafts of dust, in the same coordinate system.
- for(let i=0;i<86;i++){
+ for(let i=0;i<26;i++){
   const x=rand(i)*995+sin(t*.75+i)*9
   const speed=.15+rand(i+7)*.89
   const y=575-(((t*(7+i%12)+rand(i+4)*612+scroll*speed)%612+612)%612)
-  ctx.globalAlpha=.62+.26*sin(t+i)
+  ctx.globalAlpha=.4+.2*sin(t+i)
   if(i%11===0)glow(x,y,11,torch+'66')
   box(x,y,i%2?2:3,2+speed*velocity*15,torch)
  }
  ctx.globalAlpha=1
 }
-const streams=[...falls.map(([x,y,end])=>[y,end,[x]]),[cityOffset+390,cityOffset+581,[53,134,261,337]]]
+const streams=[...falls.map(([x,y,end])=>[y,end,[x]]),[cityOffset+390,cityOffset+581,[134,261]]]
 function dungeon(t,m,velocity,entry){
  const view=viewAt(m),heat=smooth((m-1260)/490)
  const far=farY(m)-(1-entry)*13
@@ -1273,11 +1269,11 @@ function dungeon(t,m,velocity,entry){
  screenLayer(0,imperialDepths,far,width)
  // Windows flicker at fixed positions in the distant city.
  const mag=960/width
- for(let i=0;i<112;i++){
+ for(let i=0;i<29;i++){
   const x=480+(rand(i)*376-188)*mag
   const y=210+(cityOffset+239+rand(i+71)*623-far)*mag
   if(y<0||y>580)continue
-  ctx.globalAlpha=.5+.4*sin(t*1.2+i*2)
+  ctx.globalAlpha=.35+.18*sin(t*1.2+i*2)
   glow(x,y,14,'#ff8b4066');box(x,y,3,3,'#ffc267')
  }
  ctx.globalAlpha=1
@@ -1287,7 +1283,7 @@ function dungeon(t,m,velocity,entry){
   if(start>far+340/mag||end<far-220/mag)continue
   for(const u of cols){
    const x=480+(u-200)*mag
-   for(let i=0;i<14;i++){
+   for(let i=0;i<6;i++){
     const j=(rand(i+u)*200+t*(lava?10:20))%(end-start)
     const y=210+(start+j-far)*mag
     if(y< -30||y>555)continue
@@ -1304,13 +1300,9 @@ function dungeon(t,m,velocity,entry){
   ctx.globalAlpha=1
  }
  ctx.restore()
- const drift=heat*.23
- for(let i=0;i<16;i++){
-  const y=616-((t*(4+rand(i)*4)+i*84+m*.91)%700)
-  ctx.globalAlpha=drift
-  lantern(15+rand(i)*940+10*sin(t*.34+i),y,t+i,.22+rand(i)*.19)
- }
- ctx.globalAlpha=1
+ // Aerial perspective keeps the far architecture behind the foreground.
+ const haze=smooth((m-950)/560)
+ box(0,0,960,540,tint('#102034','#12172e',haze)+round(43+73*haze).toString(16))
  const mid=82+.403*m-60*(1-entry)
  const galleryWidth=(256+101*view)*(1+.12*narrow)
  screenLayer(1,galleries,mid,galleryWidth)
@@ -1359,129 +1351,164 @@ function spriteGrid(w,h,ox,oy){
   ctx.drawImage(tile,-ox,-oy);ctx.restore()
  }}
 }
-const cubSheet=spriteGrid(88,74,51,37),faceSheet=spriteGrid(40,38,18,20)
+// The face is 39 pixels across. Mirroring around the nose keeps the brow,
+// cream eye patches and broken cheek stripes readable when the camera pulls out.
+const cubSheet=spriteGrid(100,84,50,46),faceSheet=spriteGrid(46,42,23,36)
+const cubFur={line:'#372e2c',stripe:'#423630',gold:'#f6b938',sun:'#ffd268',
+ shade:'#e19829',wheat:'#fff1c0',cream:'#ffefb3',sand:'#e9ca7e',nose:'#ed8f79'}
+function cubFace(t,proud,slump,fear,look,down){
+ const {p,r,d,poly,begin}=faceSheet
+ const {line,stripe,gold,sun,shade,wheat,cream,sand,nose}=cubFur
+ begin()
+ const closed=t%4.6<.115||t%7.91>7.8
+ const foot=[6,9,11,13,14,15,15,16,16,16,17,17,17,17,17,17,17,
+  17,17,17,16,16,16,16,15,15,14,13,12,11,9,7,4]
+ // Ears, black-backed with the tips curling towards the crown.
+ for(const s of [-1,1]){
+  p.save()
+  if(s===-1){p.translate(1,0);p.scale(-1,1)}
+  const fold=round(slump*3+fear*5)+(sin(t*4.2+s)>.97?1:0)
+  p.translate(0,fold)
+  poly([6,-27,10,-30,14,-31,17,-33,19,-33,20,-31,20,-26,17,-20,13,-18],line)
+  poly([8,-26,14,-30,18,-32,19,-30,19,-26,16,-20,12,-20],gold)
+  r(11,-29,5,1,stripe);r(13,-30,4,1,stripe)
+  r(14,-31,4,1,stripe);r(16,-32,2,1,stripe)
+  r(18,-30,1,4,sun)
+  p.restore()
+ }
+ for(let j=0;j<foot.length;j++){
+  const a=foot[j],v=j-31
+  r(-a,v,2*a+1,1,line)
+  if(j>0&&j<32){
+   const w=min(a-1,foot[j-1],foot[j+1])
+   r(-w,v,2*w+1,1,j>28?sand:j>22?cream:j<3?sun:gold)
+  }
+ }
+ for(const s of [-1,1]){
+  p.save()
+  if(s<0){p.translate(1,0);p.scale(-1,1)}
+  // A pale ruff with two small tufts over the shoulder.
+  poly([0,-7,7,-8,10,-12,13,-14,17,-15,17,-10,16,-9,17,-5,15,-6,14,-2,12,-3,10,0,8,-1,5,1,0,1],line)
+  poly([0,-7,6,-7,10,-12,13,-14,16,-14,16,-10,15,-9,16,-6,14,-7,14,-4,12,-5,10,-1,9,-2,5,0,0,0],wheat)
+  r(1,0,3,1,sand)
+  // Eye patch, temple and outer cheek.
+  poly([2,-21,3,-23,7,-23,10,-21,11,-17,11,-14,9,-12,4,-12,3,-13],cream)
+  r(10,-24,3,1,stripe);r(12,-23,2,1,stripe);r(13,-22,2,2,stripe)
+  r(14,-20,1,1,stripe)
+  r(14,-14,1,5,stripe);r(13,-10,1,3,stripe);r(12,-8,1,2,stripe)
+  r(11,-15,1,3,stripe);r(10,-13,1,2,stripe);r(8,-12,2,1,stripe)
+  r(9,-10,1,2,stripe);r(7,-9,2,2,stripe);r(4,-8,3,1,stripe)
+  // The three tapered crossbars meet the central stripe.
+  r(0,-29,6,1,stripe);r(5,-28,2,1,stripe)
+  r(0,-27,7,1,stripe);r(6,-26,2,1,stripe)
+  r(0,-25,8,1,stripe);r(7,-24,2,1,stripe)
+  r(0,-30,2,6,stripe);r(0,-24,1,2,stripe)
+  // Brows stay separate from the dark eyes, even during the flinch.
+  const brow=round(2*fear-slump)
+  r(4,-21-brow,4,1,stripe);r(7,-20-brow,2,1,stripe)
+  r(3,-20-brow,2,1,stripe);r(3,-19-brow,1,1,stripe)
+  const x=7+look*s,v=-16+down
+  if(proud||slump>.33||closed){
+   const lift=proud?-1:slump>.33?1:0
+   r(x-2,v,5,1,stripe)
+   if(lift)r(x-1,v+lift,3,1,stripe)
+  }else{
+   r(x-2,v,5,2,'#e39928');r(x-1,v+2,3,1,'#e39928')
+   r(x-1,v-2,3,4,line);r(x-2,v-1,5,2,line)
+   r(x-1,v-1,1,1,'#f5e3b7')
+  }
+  r(1,-5,1,1,line);r(1,-4,3,1,line);r(4,-5,1,1,line)
+  p.restore()
+ }
+ // Ochre bridge and the cub's tiny pink nose.
+ r(0,-13,1,2,'#c38422');r(-1,-12,3,3,'#ce8a21')
+ r(-2,-10,5,2,'#c58a21');r(-2,-8,5,1,nose);r(-1,-7,3,1,nose)
+ r(0,-6,1,2,stripe);r(-1,-5,3,1,stripe)
+ if(proud||fear>.35){r(-1,-4,3,2,line);r(0,-3,1,1,nose)}
+ return faceSheet.tile
+}
 function tiger(x,y,t,size,angle,pose,speed=0,slump=0,fear=0){
  const {p,r,d,poly,stroke,begin,paint}=cubSheet
+ const {line,stripe,gold,sun,shade,wheat,cream,sand}=cubFur
+ const hold=pose==='rope',proud=pose==='happy',jump=pose==='jump',ground=pose==='idle'
+ const breath=round(.58*cos(t*3.15)),hop=jump?round(speed*6):0
  begin()
- const perch=pose==='rope',leap=pose==='jump',proud=pose==='happy'
- const k='#271c24',deep='#623327',rust='#bc5222',coat='#f28122',light='#ffaf38',sun='#ffcf69'
- const milk='#fff5d8',sand='#e6b071',eye='#231923'
- const breathe=round(.6*sin(t*3.6)),crouch=round(2*slump+2*fear),kick=round(speed*4+sin(t*4))
- const hop=leap?1:0
- const startX=perch?-13:-19,startY=perch?8:-2
- // Striped tail, thick at the hip, curling up at its tip.
+ // Thick, gently curved tail with widely spaced dark rings.
  const tail=[]
- let tx=startX,ty=startY
- for(let j=0;j<24;j++){
-  const f=j/23
-  const a=perch?2.75-f*1.7+.5*sin(t*3-3*f)-speed*(1.6-f)+slump*.62+fear*.32
-    :3.15+2.76*f+.37*sin(t*2.3-f*4)-hop*1.3
-  tx+=cos(a);ty+=sin(a)
-  tail.push([round(tx),round(ty)])
+ for(let j=0;j<=32;j++){
+  const f=j/32
+  const u=9+(hold?22:25)*f+1.8*sin(f*TAU+t*2)*f
+  const v=hold?13+7*sin(f*3.5)+4*f*sin(t*3-f*4)-speed*22*f+slump*f*5:
+   13-16*smooth((f-.23)/.78)+3*f*sin(t*2.55-f*3)+hop*f
+  tail.push([round(hold?-u:u),round(v)])
  }
- for(let i=0;i<2;i++)for(let j=0;j<tail.length;j++){
-  const [u,v]=tail[j],b=(j>15?2:3)-i
-  d(u,v,b,!i||j>20||j%6<2?k:coat)
+ for(let pass=0;pass<2;pass++){
+  for(let j=0;j<tail.length;j++){
+   const [u,v]=tail[j]
+   d(u,v,pass?2:3,pass?gold:line)
+  }
  }
- function paw(u,v,near=true){
-  d(u,v,4,k,3);d(u,v,3,near?sand:rust,2)
-  if(near){r(u-2,v-1,6,2,milk);r(u-2,v+1,2,1,milk);r(u+1,v+1,2,1,milk)}
+ for(let j=5;j<32;j+=7){
+  const [u,v]=tail[j]
+  if(j<15||hold)r(u,v-2,1,5,stripe)
+  else stroke([u-2,v-1,u+2,v+1],1,stripe)
  }
- function limb(x1,y1,x2,y2,x3,y3,near){
-  const a=[x1,y1,x2,y2,x3-1,y3]
-  stroke(a,6,k);stroke(a,4,near?coat:rust)
-  r(x2-2,y2-2,3,2,k);paw(x3,y3,near)
+ // Low, pear-shaped body with a pale belly between two short forelegs.
+ p.save();p.translate(hold?-5:0,0)
+ d(0,12,14,line,12);d(0,12,13,shade,11)
+ d(0,8,12,line,14);d(0,8,11,gold,13)
+ for(const s of [-1,1]){
+  p.save()
+  if(s<0){p.translate(1,0);p.scale(-1,1)}
+  poly([1,0,9,-2,12,3,13,13,11,20,6,24,2,24,0,18],gold)
+  poly([0,10,2,11,3,9,4,13,2,19,2,22,0,21],cream)
+  r(9,1,1,2,stripe);r(8,2,1,2,stripe);r(6,3,2,1,stripe);r(4,4,3,1,stripe)
+  r(11,5,1,2,stripe);r(9,7,3,1,stripe)
+  r(12,9,1,2,stripe);r(10,10,2,1,stripe)
+  r(11,14,2,1,stripe);r(8,15,4,1,stripe)
+  r(4,11,4,1,stripe);r(4,12,2,1,stripe)
+  r(11,16,2,5,sand);r(12,17,1,3,wheat)
+  if(!hold){
+   const h=jump?hop:0
+   poly([1,20-h,4,13-h,10,15-h,10,21-h,8,25-h,2,25-h,0,23-h],line)
+   poly([1,18-h,4,12-h,10,14-h,9,21-h,7,24-h,2,24-h,1,23-h],gold)
+   r(2,23-h,6,1,shade)
+   if(h>0)r(1,20-h,8,2,wheat)
+  }
+  p.restore()
  }
- if(perch){
-  limb(-6,6,1,11,9,13-kick,false)
-  limb(0,-4,5,-7,10,-6,false)
- }else{
-  limb(-11,3,-10,9,-7-6*hop,14-kick*hop,false)
-  limb(1,2,2,10,4+6*hop,14-kick*hop,false)
- }
- // Broad haunches and a low belly. The front shoulder shifts above the rump on the rope.
- p.save()
- if(perch){p.translate(-2,2);p.rotate(-.58);p.translate(5,0)}
- else p.translate(proud?2:0,breathe+crouch)
- d(-7,0,17,k,10);d(-7,0,16,rust,9);d(-7,-2,16,coat,7)
- d(-10,-4,12,light,5);d(-3,5,9,sand,4);d(-2,4,9,milk,3)
- for(let j=0;j<4;j++){
-  const u=-21+j*6,v=j===0?-5:-9
-  poly([u,v+1,u+4,v,u+3,v+5,u+5,v+10,u+1,v+7],k)
- }
- r(-16,-8,4,1,sun);r(-9,-9,3,1,sun)
  p.restore()
- if(perch){
-  limb(-11,7,-9,14,-1+kick,16-kick,true)
-  d(-12,6,7,k,7);d(-12,6,6,coat,6)
-  poly([-18,3,-13,4,-10,7,-18,6],k);r(-16,8,5,2,k)
- }else{
-  limb(-18,3,-19,10,-16-7*hop,14-4*hop,true)
-  d(-17,2,7,k,7);d(-17,2,6,coat,6);d(-16,1,5,light,4)
-  poly([-23,-1,-18,0,-15,3,-22,2],k);r(-22,4,5,2,k)
-  limb(5,1,6,8,9+7*hop,14-5*hop,true)
+ function paw(u,v){
+  d(u,v,4,line,3);d(u,v,3,gold,2)
+  r(u-2,v+1,5,1,sun);r(u+1,v,1,2,shade)
  }
- // The far ear peeks over the crown. Small almond eye, compact cheek,
- // white whisker pads and a low bridge to a dark, blunt feline nose.
- const shut=t%3.8<.115||slump>.38||proud
+ if(hold){
+  // Both hind legs stay tucked, one around the trailing end of the rope.
+  const kick=round(sin(t*3)+speed*3)
+  stroke([-10,16,-8,21,-3,22-kick],6,line);stroke([-10,16,-8,21,-3,22-kick],4,gold)
+  paw(-4,21-kick)
+  stroke([1,16,8,17-kick],6,line);stroke([1,16,8,17-kick],4,shade)
+  paw(9,17-kick)
+ }
+ const look=ground?1:hold&&fear>.3?1:0
+ const face=cubFace(t,proud,slump,fear,look,ground&&sin(t*1.7)>.38?1:0)
  p.save()
- p.translate(perch?-4-round(2.7*fear):8, (perch?-11:-6)+breathe+crouch-(proud?3:0))
- p.rotate(perch?-.06+slump*.29-fear*.24+.052*sin(t*2.1):leap?-.09:proud?-.18:.11+.12*sin(t*1.83))
- {
- const {r,d,poly,begin}=faceSheet
- begin()
- const earDrop=round(4*fear+2*slump)
- d(5,-9+earDrop,4,k,4);d(5,-9+earDrop,3,rust,3)
- d(-1,0,12,k,11);d(-1,0,11,rust,10)
- d(0,-1,10,coat,9);d(1,-3,9,light,7)
- poly([-10,1,-14,3,-11,5,-13,7,-5,10,3,11,10,9,15,5,14,1,10,-2,8,-6],k)
- poly([-10,0,-12,3,-9,4,-11,6,-5,9,5,10,11,7,13,3,9,-2,8,-6,4,-7],coat)
- poly([-8,2,-5,3,-2,2,2,0,5,-1,8,-4,10,0,14,2,12,6,7,9,1,9,-5,8,-10,6,-7,5],milk)
- poly([-10,-6,-6,-4,-3,1,-7,-2,-11,-2],k)
- poly([-12,-1,-6,1,-4,4,-10,2],k)
- poly([-12,4,-6,5,-3,7,-8,6],k)
- poly([-4,-10,0,-10,0,-6,-2,-3,-2,-7],k)
- poly([2,-10,5,-9,4,-6,2,-5,3,-7],k)
- r(6,-8,2,2,k);r(6,-6,1,1,k)
- // Round black-backed ears with a pale ocellus.
- const twitch=sin(t*4.9)>.93?1:0
- const ex=-8-round(fear*2),ey=-8+earDrop+twitch
- d(ex,ey,5,k,5);d(ex,ey,4,light,4);d(ex-1,ey,3,k,3)
- r(ex-2,ey-1,3,2,milk);r(ex+2,ey+1,1,2,rust)
- // Short white brow, dark tear stripe, no circular highlight.
- r(1,-4,4,1,milk);r(0,-3,2,1,milk)
- r(-2,-2,3,1,k);r(-1,-1,3,1,k)
- if(shut){
-  r(1,0,5,1,eye);r(proud?2:1,proud?-1:1,3,1,eye)
- }else{
-  r(1,-1,5,1,eye);r(2,0,4,1,eye);r(3,1,2,1,eye)
-  r(3,0,1,1,'#ae6326');r(6,1,1,1,k)
- }
- r(8,-1,2,2,light);r(9,0,3,2,light)
- r(11,1,4,2,k);r(12,3,2,1,k);r(11,4,1,1,k)
- r(8,5,4,1,deep);r(7,4,1,1,deep)
- if(proud||fear>.25||speed>.8){r(8,5,4,2,k);r(9,6,2,1,'#ea7658')}
- r(5,3,1,1,rust);r(7,2,1,1,rust);r(6,5,1,1,rust)
- r(-2,4,6,1,sand);r(1,6,4,1,sand);r(13,4,4,1,milk);r(12,6,4,1,milk)
- }
- p.drawImage(faceSheet.tile,-18,-20)
+ p.translate(hold?-7:ground?1:0,breath+round(3*slump+fear*2))
+ const tilt=ground ? .025+.04*sin(1.7*t) : hold ? -.14*angle-.1*fear+.11*slump : 0
+ if(abs(tilt)>.045)p.rotate(tilt)
+ p.drawImage(face,-23,-36)
  p.restore()
- if(perch){
-  // Near shoulder and hooked forepaw cross over the real rope.
-  limb(-3,-1,1,4,10,3+round(speed),true)
-  paw(10,-4+round(speed),true)
-  stroke([0,11,8,13-kick],4,k);stroke([0,11,8,13-kick],2,rust);paw(9,13-kick,true)
+ if(hold){
+  stroke([-6,7,-1,10,10,9],7,line);stroke([-6,7,-1,10,10,9],5,gold)
+  r(-3,7,2,3,stripe);r(0,8,1,2,stripe)
+  stroke([3,3,10,2],6,line);stroke([3,3,10,2],4,gold)
+  paw(10,2+round(speed));paw(10,9)
  }
  paint(x,y,size,angle)
- if(perch&&fear>.12){
+ if(hold&&fear>.12){
   ctx.save();ctx.globalAlpha*=fear
-  const a=x-19*size,b=y-(18+4*sin(t*6))*size
-  for(let j=0;j<2;j++){
-   const x0=x-(22+5*j)*size,y0=y-(12+3*j)*size
-   link(x0,y0,x0-2*size,y0+size*3,size,'#eed9b6')
-   link(x0-2*size,y0+size*3,x0,y0+size*6,size,'#eed9b6')
-  }
-  gem(a,b,round(2.2*size),'#59cbe9');box(a-size,b-size,size,size,cream)
+  const a=x-28*size,b=y-(21+3*sin(t*6))*size
+  gem(a,b,round(2.1*size),'#70d6ed');box(a-size,b-size,size,size,cream)
   ctx.restore()
  }
 }
@@ -1490,15 +1517,19 @@ function tiger(x,y,t,size,angle,pose,speed=0,slump=0,fear=0){
 const sightings=[[335,'bat'],[925,'spider'],[1430,'scorpion'],[1960,'serpent'],[2675,'scorpion'],[3220,'serpent'],[3800,'bat']]
 const frightAt=m=>smooth((m-650)/148)*(1-smooth((m-1040)/165))
 const animal=spriteGrid(162,145,81,77)
+const batPaths=[[-.56,-47,1.84],[.59,34,1.56],[.33,-109,1.18]]
 function flock(t,y,half,visibility){
- ctx.save();ctx.globalAlpha=visibility
- for(let i=0;i<11;i++){
-  const f=(t*(.11+.024*rand(i))+i*.647)%1
-  const x=480+(i%2?-1:1)*(f*2-1)*(half+90)
-  const v=y-91+i*16+62*sin(f*9+i*2.13)+14*sin(t*6+i)
+ if(visibility<=0)return
+ ctx.save()
+ for(let i=0;i<batPaths.length;i++){
+  const [offset,altitude,scale]=batPaths[i]
+  const f=t*(.9+i*.075)+2*i
+  const x=480+half*(offset+.21*sin(f))
+  const v=y+altitude+22*sin(f*1.73)+5*cos(t*3+i)
+  ctx.globalAlpha=visibility*(.9-i*.09)
   const {p,r,d,poly,begin,paint}=animal
   begin()
-  const beat=round(6*cos(t*(11+i*.23)+i*2))
+  const beat=round(5*cos(t*(8+i*.23)+i*2))
   for(const s of [-1,1]){
    p.save();p.scale(s,1)
    poly([0,1,4,-2+beat*.55,10,-4+beat,15,-3+beat,13,beat,12,3+beat,10,1+beat,7,4+beat*.6,5,3+beat*.5,2,5,0,3],'#110e22')
@@ -1507,20 +1538,20 @@ function flock(t,y,half,visibility){
    p.restore()
   }
   d(0,1,2,'#110f24',3);r(-1,0,1,1,'#ffa961');r(1,0,1,1,'#ffa961')
-  paint(x,v,(.95+2.1*rand(i+45))*min(1,half/255),sin(f*8+i)*.28)
+  paint(x,v,scale*min(1,half/232),sin(f+i)*.16)
  }
  ctx.restore()
 }
 function widow(t,x,y,scale){
  const {p,r,d,poly,stroke,begin,paint}=animal
  // A radial web fixed to the cliff. Only the end of the thread follows the spider.
- const w=scale*45,h=y-50*scale,thread='#afc8de8c'
+ const w=scale*45,h=y-50*scale,thread='#afc8de58'
  const wx=x+w*.19
  function web(a,f){return [wx+w*f*cos(a),h+w*f*sin(a)]}
  for(let i=0;i<11;i++){
   const a=i*TAU/11,b=(i+1)*TAU/11
   link(wx,h,...web(a,1.26),1,thread)
-  for(let f=.23;f<1.1;f+=.24){
+  for(let f=.32;f<1.1;f+=.37){
    const mid=web((a+b)/2,f*.86)
    link(...web(a,f),...mid,1,thread);link(...mid,...web(b,f),1,thread)
   }
@@ -1659,12 +1690,12 @@ function wildlife(t,m){
   const delta=at-m,y=191+delta*.78
   if(y< -280||y>840)continue
   const approach=kind==='spider'?smooth((m-589)/146):kind==='serpent'?smooth((m-at+310)/166):smooth((m-at+375)/126)
-  const a=approach*smooth((y+160)/182)*(1-smooth((y-395)/235))
+  const a=approach*smooth((y+80)/165)*(1-smooth((y-337)/160))
   if(a<=0)continue
   ctx.save()
-  ctx.globalAlpha=a
-  if(kind==='bat')flock(t,y,half,a*smooth((m-116)/125))
-  if(kind==='spider'&&m<1290)widow(t,480+half*.52,y-18,mix(1.52,3.42,f))
+  ctx.globalAlpha=a*.91
+  if(kind==='bat')flock(t,y,half,a*smooth((m-at+203)/120)*(1-smooth((m-at-81)/130)))
+  if(kind==='spider')widow(t,480+half*.59,y-18,mix(1.38,3.12,f))
   if(kind==='scorpion'){
    const s=at<2000?-1:1
    const rockWidth=half*.48,base=y+38+12*mix(1.7,3.27,f)
@@ -1679,14 +1710,14 @@ function wildlife(t,m){
   }
   if(kind==='serpent'){
    const s=at<3000?1:-1
-   const base=y+42+mix(1.85,3.53,f)*40
+   const base=y+42+mix(1.65,3.14,f)*40
    for(let j=0;j<half*.65;j+=7){
     const u=480+s*(half-j)
     const h=round(45+(1-j/half)*260+29*rand(j))
     box(u,base,8,h,'#101424')
     if(j%21===0)box(u,base+31,6,h*.45,'#314138')
    }
-   serpent(t,480+s*half*.56,y+42,mix(1.85,3.53,f),s>0)
+   serpent(t,480+s*half*.56,y+42,mix(1.65,3.14,f),s>0)
   }
   ctx.restore()
  }
@@ -1715,7 +1746,7 @@ function simulate(dt,t){
  }
 }
 function hanging(t,m,entry,down){
- const g=grip(),s=mix(3.1,.94,viewAt(m))
+ const g=grip(),s=mix(2.74,.98,viewAt(m))
  const age=clock()-since
  const stretch=phase==='land'&&drop?sin(age*17)*Math.exp(-age*7)*min(18,drop*.1):0
  const mood=drop<100?1:.64
@@ -1723,6 +1754,13 @@ function hanging(t,m,entry,down){
  const x=mix(669,g.x,smooth((entry-.32)/.68)),y=mix(352,g.y,entry)+down*(28+min(drop/6,62))+stretch+slump*15
  const a=-rope.angle*entry
  const bend=rope.pointerId===null?0:clamp(pointer.x-mix(480,x,(pointer.y-pivot)/(y-pivot)),-75,75)
+ // Keep the cub silhouetted when the city passes directly behind it.
+ if(m>1100){
+  ctx.save()
+  ctx.globalAlpha=smooth((m-1100)/470)
+  glow(x-16*s,y-8*s,168,'#0b1126ca')
+  ctx.restore()
+ }
  const top=round(max(pivot,266-entry*700))
  for(let j=max(top,0);j<=y+2;j++){
   const u=(j-top)/(y-top)
@@ -1735,7 +1773,7 @@ function hanging(t,m,entry,down){
   box(rx-thick,j,1,1,cream)
  }
  // The free end trails behind the cub when sliding.
- for(let j=0;j<45+27*(1-entry);j++){
+ for(let j=0;j<70+10*(1-entry);j++){
   const rx=x-sin(a)*min(j,13*s)+sin(t*4-j*.05)*j*.14
   box(rx-s,j+y,s*2+1,1,ink);box(rx-s+1,j+y,s*2-1,1,j%8<4?'#df8f34':'#ffd479')
  }
@@ -1751,11 +1789,11 @@ function hanging(t,m,entry,down){
   if(w<1&&w>0){
    ctx.save()
    ctx.globalAlpha=sin(PI*w)*.85
-   for(let j=0;j<3;j++)gem(tx+(18+12*w+5*j)*s,ty-(7+10*w+j*2)*s,round((2+w)*s),j?'#b5bdc1':'#e3e0d2')
+   for(let j=0;j<3;j++)gem(tx+(13+12*w+5*j)*s,ty-(7+10*w+j*2)*s,round((2+w)*s),j?'#b5bdc1':'#e3e0d2')
    ctx.restore()
   }
   if(drop===50){
-   for(let i=0;i<3;i++)box(tx-(10+i*3)*s,ty-(20-i*2)*s,s,(3+i)*s*slump,'#637798')
+   for(let i=0;i<3;i++)box(tx-(21+i*3)*s,ty-(32-i)*s,s,(3+i)*s*slump,'#637798')
   }
  }
  return {x:tx,y:ty-6*s}
@@ -1878,7 +1916,7 @@ function award(t,age){
  ctx.translate(xx,yy-31*hop)
  ctx.rotate(TAU*spin)
  const s=3.06*p*(1+sin(PI*f)*.28+hop*.15)
- if(s>.02)tiger(0,13+sin(t*3)*4,t,s,sin(t*3)*.08,level?'happy':'sad')
+ if(s>.02)tiger(0,9+sin(t*3)*4,t,s*.92,sin(t*3)*.08,level?'happy':'sad')
  ctx.restore()
  const gain=drop?'↓ '+Math.round(drop*p)+' m':'深度はそのまま'
  if($('#gain').textContent!==gain)$('#gain').textContent=gain
@@ -1963,7 +2001,8 @@ window.addEventListener('resize',fitViewport)
 function swingLimit(){
  const rect=canvas.getBoundingClientRect()
  const visible=stage.clientWidth||rect.width
- return clamp((visible/rect.width*480-87)/length,.21,.87)
+ const margin=mix(133,78,viewAt(depth))
+ return clamp((visible/rect.width*480-margin)/length,.13,.87)
 }
 
 let phase='surface',since=0,depth=0,log=[],questions,drop=0,duration=1,hit=-10
@@ -2177,8 +2216,8 @@ function draw(ms){
   grove(t,0)
   const hop=sin(PI*clamp((t-bounceAt)/.45))
   const q=smooth(jump)
-  const x=mix(531,638,q),y=358-100*sin(PI*jump)-35*hop
-  if(!jump)box(x-78,405,119,6,'#293625aa')
+  const x=mix(526,638,q),y=mix(334,352,q)-98*sin(PI*jump)-35*hop
+  if(!jump){box(x-43,406,86,6,'#30452498');box(x-34,411,68,2,'#41532b88')}
   glow(x,y-24,106,'#ffc45920')
   tiger(x,y,t,3.1,sin(PI*jump)*.31,jump||hop>.01?'jump':'idle',sin(PI*jump))
  }
