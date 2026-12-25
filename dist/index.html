@@ -1,174 +1,342 @@
 <!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#102633">
-  <meta name="description" content="珍しい正解で海の大物を釣り上げ、いかだから船を育てる。1日8問の日本語デイリークイズ。">
-  <meta property="og:title" content="レア釣り航海">
-  <meta property="og:description" content="珍しい答えで大物を釣ろう。1日8問の釣りクイズ。">
-  <title>レア釣り航海</title>
-  <link rel="icon" href="./assets/tide-mark.png" type="image/png">
-  <link rel="preload" as="image" href="./assets/ocean-sky.webp">
-  <link rel="preload" as="image" href="./assets/ocean-water.webp">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./js/app.js"></script>
-</head>
-<body>
-  <main id="game" class="game" data-mode="title" data-ship="raft" aria-label="レア釣り航海">
-    <div class="stage" aria-hidden="true"><canvas id="world" width="568" height="360"></canvas></div>
-    <header class="masthead">
-      <div class="wordmark">
-        <img src="./assets/tide-mark.png" width="37" height="37" alt="">
-        <span id="brand">レア釣り航海</span>
-      </div>
-      <p class="mast-date"><span id="today-marker"></span></p>
-      <div class="tools">
-        <button id="sound" class="icon-button" type="button" aria-label="サウンド" aria-pressed="true" title="サウンド"><span class="icon speaker" aria-hidden="true"></span></button>
-        <button id="settings" class="icon-button" type="button" aria-label="設定" title="設定"><span class="icon gear" aria-hidden="true"></span></button>
-      </div>
-    </header>
-    <section id="title" class="title" aria-labelledby="title-name">
-      <div class="title-copy">
-        <p class="series">日本語デイリークイズ</p>
-        <h1 id="title-name"><span id="title-first">レア釣り</span><strong id="title-last">航海</strong></h1>
-        <p id="promise" class="promise">珍しい答えで、海の大物を釣り上げよう。</p>
-      </div>
-      <div class="start-actions">
-        <button id="start" class="button primary start-button" type="button">今日の釣りを始める</button>
-        <div class="start-links">
-          <button id="help" type="button" class="text-button"><span class="icon manual" aria-hidden="true"></span>遊び方</button>
-          <button id="records" type="button" class="text-button"><span class="icon ledger" aria-hidden="true"></span>過去の成績</button>
-          <button id="collection" type="button" class="text-button">釣果図鑑</button>
-          <button id="preview" type="button" class="text-button">演出を試す</button>
-        </div>
-      </div>
-      <p class="rules-summary"><span>全8問</span><span>1問20秒</span><span>日本時間0時更新</span></p>
-    </section>
-    <section id="mission" class="mission" aria-label="出題中の問題" hidden>
-      <div class="question-track">
-        <span id="question-number" class="instrument-label">第1問 / 全8問</span>
-        <ol id="progress" class="progress" aria-label="問題の進捗"></ol>
-      </div>
-      <h2 id="prompt" class="prompt"></h2>
-      <div class="timer">
-        <div class="time-line" aria-hidden="true"><div id="time-fill"></div></div>
-        <span id="clock" class="clock"><span class="sr-only">残り時間</span><strong id="seconds">20</strong><span>秒</span></span>
-      </div>
-      <p id="shark-warning" class="shark-warning" role="status" hidden>サメが接近中。時間切れで船とスコアを失います。</p>
-    </section>
-    <aside id="ship-status" class="ship-status" aria-label="航海スコアと船の成長" hidden>
-      <div class="score-block">
-        <span class="instrument-label">航海スコア</span>
-        <span class="metric"><strong id="score">0</strong><span class="unit">pt</span></span>
-      </div>
-      <div class="ship-info">
-        <span class="ship-thumb"><img id="ship-portrait" src="./assets/boats/raft.png" alt=""></span>
-        <div class="ship-copy">
-          <span class="ship-rank"><span>船ランク</span><span id="ship-level">01 / 06</span></span>
-          <strong id="ship-name">いかだ</strong>
-        </div>
-      </div>
-      <div class="waters">
-        <span class="helm" aria-hidden="true"><i></i></span>
-        <div><span id="sea-condition" class="sea-condition"></span><strong id="sea-name"></strong></div>
-      </div>
-      <div id="ship-steps" class="ship-steps" aria-hidden="true"></div>
-      <progress id="ship-progress" class="ship-progress" max="1" value="0" aria-label="次の船への進み具合"></progress>
-      <p class="next-ship"><img id="next-portrait" src="./assets/boats/wooden.png" alt=""><span id="next-ship">木造船まで 100 pt</span></p>
-    </aside>
-    <div id="feedback" class="feedback" hidden>
-      <img id="feedback-image" alt="" hidden>
-      <div class="feedback-copy"><span id="feedback-tier" class="feedback-tier"></span><strong id="feedback-name"></strong><span id="feedback-note"></span></div>
-      <span id="feedback-gain"></span>
-    </div>
-    <div id="catch-cue" class="catch-cue" aria-hidden="true" hidden>
-      <strong id="catch-shout">HIT!</strong><span id="catch-hint"></span><div class="reel-meter"><i></i></div>
-    </div>
-    <section id="spotlight" class="spotlight" aria-labelledby="spotlight-answer" hidden>
-      <div id="catch-particles" class="catch-particles" aria-hidden="true"></div>
-      <div class="spotlight-content">
-        <div class="spotlight-rarity"><span aria-hidden="true">◆</span><span id="spotlight-tier"></span><span aria-hidden="true">◆</span></div>
-        <h2 id="spotlight-answer" class="spotlight-answer"></h2>
-        <div class="spotlight-portrait">
-          <div class="halo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <img id="spotlight-fish" alt="">
-        </div>
-        <p id="spotlight-name"></p>
-        <p id="spotlight-gain" class="spotlight-gain"></p>
-        <p id="spotlight-total" class="spotlight-total"></p>
-        <span id="spotlight-new" class="spotlight-new" hidden>図鑑に追加</span>
-      </div>
-    </section>
-    <div id="upgrade" class="upgrade" hidden>
-      <img id="upgrade-ship" alt="">
-      <div><span class="upgrade-label">船が進化</span><strong id="upgrade-name"></strong><span id="upgrade-sea"></span></div>
-    </div>
-    <section id="wreck-notice" class="wreck-notice" role="status" aria-labelledby="wreck-title" hidden>
-      <h2 id="wreck-title">サメに船を壊された！</h2>
-      <p id="wreck-loss"></p>
-      <p>0 pt・いかだから再出発。</p>
-    </section>
-    <aside id="preview-controls" class="preview-controls" aria-label="釣果の演出プレビュー" hidden>
-      <div class="preview-heading">
-        <div class="preview-switch" role="group" aria-label="プレビューの内容">
-          <button id="preview-effects" class="text-button" type="button" aria-pressed="true">釣り演出</button>
-          <button id="preview-route" class="text-button" type="button" aria-pressed="false">船と景色</button>
-        </div>
-        <button id="preview-close" class="text-button" type="button">終了</button>
-      </div>
-      <div id="preview-tiers" class="preview-tiers"></div>
-      <div id="preview-boats" class="preview-boats" aria-label="船を選ぶ" hidden></div>
-      <p id="preview-status" role="status">レア度を選んで演出を試す</p>
-    </aside>
-    <form id="answer-form" class="answer-form" autocomplete="off" novalidate hidden>
-      <label for="answer" class="sr-only">答えを1つ入力</label>
-      <div class="answer-row">
-        <input name="answer" id="answer" placeholder="答えを1つ入力" maxlength="80" enterkeyhint="send" autocapitalize="off" spellcheck="false" aria-describedby="input-status" required>
-        <button id="submit" class="button primary submit" type="button">釣る</button>
-      </div>
-      <div class="answer-foot">
-        <span id="input-status" class="input-status"></span>
-        <span class="keyboard-hint" aria-hidden="true"><kbd>Enter</kbd> で釣る</span>
-        <button id="pass" class="text-button pass" type="button">パス<span class="icon skip" aria-hidden="true"></span></button>
-      </div>
-    </form>
-    <section id="result-banner" class="result-banner" aria-labelledby="result-heading" hidden>
-      <h1 id="result-heading">今日の航海記録</h1>
-      <p class="result-score"><strong id="final-score">0</strong><span>pt</span></p>
-      <p class="result-ship"><span aria-hidden="true">◆</span><strong id="final-ship"></strong></p>
-      <p id="final-sea" class="final-sea"></p>
-    </section>
-    <section id="results" class="results" aria-label="航海結果" hidden>
-      <div class="result-summary">
-        <p><span>正解</span><strong id="correct-count">0 / 8 問</strong></p>
-        <p><span>自己ベスト</span><strong id="best-score">0 pt</strong></p>
-        <span id="new-best" class="new-best" hidden>自己ベスト更新</span>
-      </div>
-      <ol id="result-list" class="result-list" aria-label="各問題の釣果"></ol>
-      <div class="result-goal">
-        <p id="result-next"></p>
-        <button id="result-collection" class="text-button" type="button">釣果図鑑</button>
-      </div>
-      <div class="share-actions">
-        <button id="copy" class="button primary" type="button"><span class="icon copy" aria-hidden="true"></span>結果をコピー</button>
-        <a id="x-share" class="button quiet" target="_blank" rel="noopener noreferrer" aria-label="Xで結果を共有">𝕏</a>
-        <a id="line-share" class="button quiet" target="_blank" rel="noopener noreferrer" aria-label="LINEで結果を共有">LINE</a>
-      </div>
-      <p id="share-status" class="share-status" role="status" hidden></p>
-      <div class="result-actions">
-        <button id="home" class="text-button" type="button">タイトルへ</button>
-        <button id="retry" class="text-button" type="button"><span class="icon replay" aria-hidden="true"></span>もう一度遊ぶ</button>
-      </div>
-    </section>
-    <p id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
-  </main>
-  <dialog id="dialog" aria-labelledby="dialog-title">
-    <header class="dialog-header">
-      <h2 id="dialog-title"></h2>
-      <form method="dialog"><button class="icon-button" type="submit" aria-label="閉じる"><span class="icon close" aria-hidden="true"></span></button></form>
-    </header>
-    <div id="dialog-content" class="dialog-content"></div>
-  </dialog>
-</body>
-</html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>コトラの大深坑 | RARE TIDE</title>
+<style>
+*{box-sizing:border-box}
+body{background:#090819;color:#fff5d7;margin:0;display:grid;place-items:center;height:100vh;font:700 18px "Noto Sans JP",sans-serif}
+main{position:relative;width:min(100vw,177.777vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;text-align:center}
+canvas{width:100%;height:100%;image-rendering:pixelated}
+section,header,footer,nav{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+nav{top:3%;width:94%;display:flex;justify-content:space-between;align-items:center;font:bold 1.25cqw monospace;letter-spacing:.18em;text-shadow:2px 2px #391e43}
+button,input{font:inherit;font-size:1.45cqw;border:solid .25cqw #241634;padding:.78cqw 1.6cqw;background:#ffbe44;color:#31192b;box-shadow:inset 0 .26cqw #ffe893,inset 0 -.38cqw #e47a26,0 .36cqw #20152e;cursor:pointer}
+button:hover{filter:brightness(1.14)}button:active{translate:0 3px}
+.minor{background:#292343;color:#fff0cb;box-shadow:inset 0 2px #655077,0 3px #120e23;font-size:1.15cqw}
+#intro{top:9%;color:#fff3bf;text-shadow:0 .28cqw #512044}
+h1{font-size:6cqw;margin:0;line-height:1.35;letter-spacing:.04em;-webkit-text-stroke:.68cqw #391a40;paint-order:stroke fill;text-shadow:0 .4cqw #ca5338,0 .8cqw #391a40}
+small{font:bold 1.1cqw monospace;letter-spacing:.35em}
+#intro p{font-size:1.55cqw;background:#391a40;padding:.3em 1em;width:fit-content;margin:1.45cqw auto}
+#start{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);font-size:1.85cqw;padding:1cqw 3cqw}
+header{top:5%;font-size:1.2cqw;letter-spacing:.1em;color:#ffd583}
+strong{font:bold 2.4cqw monospace;color:white}
+footer,#results{bottom:5%;width:63%;background:#17132bf5;box-shadow:0 0 0 .23cqw #ad7c66,0 0 0 .55cqw #110e22,0 .9cqw #070613;padding:1.35cqw 2cqw;font-size:1.3cqw}
+#prompt{font-size:1.7cqw;margin:.55em 0;white-space:normal}
+form{display:flex;gap:.65cqw}input{flex:1;background:#fff4dc;box-shadow:inset 0 3px #dbc4a4;cursor:text;outline-color:#ffa631}
+#meta{display:flex;justify-content:space-between;color:#ffc971;font:bold 1.3cqw monospace}
+#rank{font:bold 3cqw monospace;letter-spacing:.09em}
+#detail{margin:.6em}#results{bottom:50%;transform:translate(-50%,50%);width:42%}
+article{display:flex;justify-content:space-between;padding:.38em;border-bottom:1px solid #433451}
+#rows{margin:1em 0}
+</style>
+<main>
+<canvas width="480" height="270"></canvas>
+<nav><span>◆ RARE TIDE</span><button class="minor" id="sound">♪ 音 ON</button></nav>
+<section id="intro"><small>✦ TIGER DESCENT ✦</small><h1>コトラの大深坑</h1><p>全８問　珍しい答えほど、深く潜れる。</p></section>
+<button id="start">▶　ゲームを開始する</button>
+<header hidden></header>
+<footer hidden>
+<div id="ask"><div id="meta"><span id="step"></span><span id="timer"></span></div>
+<div id="prompt"></div>
+<form><input placeholder="答えを入力" aria-label="答え" autocomplete="off" maxlength="60"><button>回答する</button><button type="button" class="minor" id="skip">パス</button></form></div>
+<div id="reveal" hidden><div id="rank"></div><div id="detail"></div><button id="next"></button></div>
+</footer>
+<section id="results" hidden><small>◆ EXPEDITION COMPLETE ◆</small><div id="total"></div><div id="rows"></div><button id="again">もう一度遊ぶ</button></section>
+</main>
+<script type="module">
+import {expedition,evaluateAnswer,tierOf,noAnswer,OUTCOME_TEXT} from './js/quiz.js';
+const $=s=>document.querySelector(s), ctx=$('canvas').getContext('2d')
+const box=(x,y,w,h,color)=>{
+ ctx.fillStyle=color
+ ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))
+}
+const rand=i=>Math.abs(Math.sin(i*783.19+33)*3737)%1
+const clamp=x=>Math.min(1,Math.max(0,x))
+function halo(x,y,r,c){
+ const g=ctx.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,c);g.addColorStop(1,c.slice(0,7)+'00')
+ box(x-r,y-r,r*2,r*2,g)
+}
+function disk(x,y,r,c){
+ for(let i=-r;i<=r;i++){
+  const a=Math.round(Math.sqrt(r*r-i*i))
+  box(x-a,y+i,2*a+1,1,c)
+ }
+}
+const ink='#26162e'
+function surface(t){
+ const sky=ctx.createLinearGradient(0,0,0,170)
+ ;['#493677','#bb5980','#ff9c61','#ffe38d'].forEach((c,i)=>sky.addColorStop(i/3,c))
+ box(0,0,480,180,sky)
+ halo(346,105,80,'#ffcf6baa');disk(346,105,23,'#ffefad')
+ for(let i=0;i<50;i++){
+  const x=(rand(i)*580+t*2)%580-90,y=rand(i+7)*99+12
+  box(x,y,rand(i+8)*56,2,'#ffd59166')
+  box(x+8,y-2,rand(i+8)*24,2,'#ffd59144')
+ }
+ ;['#c46169','#814264','#472b53','#251e3e'].forEach((c,j)=>{
+  for(let x=0;x<480;x+=2){
+   const y=121+j*16-Math.abs(x-240)*.16+12*Math.sin(x*.043+j*4)+6*Math.cos(x*.095)+rand(x)*3
+   box(x,y,2,184-y,c)
+   if(j>=2&&x%10===0){
+    let h=(.3+rand(x+j))*Math.abs(x-240)*.21
+    for(let k=0;k<h;k+=2){
+     let w=1+k*.18+k%10*.35
+     box(x-w,y-h+k,w*2,4,c)
+    }
+   }
+  }
+ })
+ for(let side of [0,1]){
+  ctx.save();if(side){ctx.translate(480,0);ctx.scale(-1,1)}
+  for(let i=0;i<42;i++){
+   const x=rand(i)*92,y=rand(i+2)*58-x*.65
+   disk(x,y,16,'#34203f');disk(x,y-5,15,ink)
+   if(i%4===0)box(x,y,1,rand(i+6)*53,ink)
+  }
+  box(0,0,16,180,ink)
+  for(let i=0;i<67;i++){
+   let x=i*3,y=169+rand(i)*5
+   box(x,y,3,180-y,'#566731');box(x,y,3,2,'#dcbe4d')
+   if(i%6===0)box(x,y-3,2,2,'#fff19e')
+  }
+  ctx.restore()
+ }
+ // winch and lantern
+ box(274,104,10,72,ink);box(276,105,4,67,'#984834')
+ box(229,100,64,10,ink);box(229,100,64,2,'#ffb04a');box(230,103,61,3,'#a95635')
+ for(let i=0;i<20;i++)box(257+i,109+i,5,3,ink)
+ box(289,110,1,9,ink);box(285,118,9,13,ink);box(286,120,7,9,'#ffad35')
+ halo(289,124,24,'#ffad35aa');box(288,121,3,7,'#fff499')
+ disk(240,106,7,ink);disk(240,106,4,'#d57938')
+}
+const layers=[
+ [0,'苔むす坑道','#141329','#2e3447','#456060','#93ffb4'],
+ [200,'蒼晶の洞窟','#0a102b','#1d3050','#28547b','#60edff'],
+ [550,'紫紺の遺跡','#140e29','#37204e','#623477','#ec91ff'],
+ [1050,'獄炎の神殿','#200e21','#4f1c33','#902b31','#ff772f'],
+ [1800,'深淵の王座','#090719','#281631','#6a2848','#ffcc59']
+]
+function cave(scroll,L,t){
+ const [,name,dark,rock,edge,gem]=L
+ box(0,0,480,270,dark)
+ for(let i=0;i<12;i++){
+  const x=i*44,y=(scroll*.24+i%2*49)%96
+  box(x,0,15,270,rock+'66')
+  for(let k=-1;k<4;k++)box(x-4,k*96-y,23,8,rock+'88')
+ }
+ halo(240,98,144,edge+'96')
+ if(L[0]>=550){
+  for(let s of [-1,1]){
+   for(let k=0;k<22;k++){
+    box(240+s*(30+k*2)-3,47-k,7,38+k,rock)
+    box(240+s*(15+k)-3,73+k*.44,6,4,gem)
+   }
+   halo(240+s*26,78,23,gem+'88')
+  }
+ }
+ for(let side of [0,1]){
+  ctx.save()
+  if(side){ctx.translate(480,0);ctx.scale(-1,1)}
+  for(let j=-1;j<16;j++){
+   let row=j+Math.floor(scroll/19),i=row+side*701,y=j*19-scroll%19
+   let w=103+Math.sin(i*.46)*20+rand(i)*22
+   box(0,y,w,20,rock)
+   for(let x=w;x>0;){
+    let a=18+Math.floor(rand(i+x)*25)
+    box(x-a,y,a-1,18,x>w-40?edge:dark)
+    box(x-a,y,a-2,2,edge)
+    box(x-a+3,y+3,6,2,rock)
+    x-=a
+   }
+   box(w-2,y,2,17,gem+'77')
+   if(i%4===0){
+    halo(w,y,37,gem+'55')
+    for(let k=0;k<3;k++){
+     let h=9+rand(i+k)*18
+     for(let a=0;a<h;a++){
+      const x=w+k*6+a*k*.29
+      box(x,y-a,5-a*4/h,1,gem);box(x,y-a,2,1,'#ffffff88')
+     }
+    }
+   }
+   if(i%6===1)for(let k=0;k<35;k+=5)box(w+8,y+k,4,6,edge)
+  }
+  ctx.restore()
+ }
+ if(L[0]>=1050)halo(240,272,185,'#fa361577')
+}
+const cub=[
+ '..####........####..',
+ '.#oooo#......#oooo#.',
+ '.#opp##########ppo#.',
+ '.#opoooh##hooooop#.',
+ '..#oohho##ohhhoo#..',
+ '..#oohoo##oohooo#..',
+ '.###ooooooooooo###.',
+ '.#oohhooooooohhoo#.',
+ '##ooo##oooooo##oo##',
+ '#ooooW#ooooooW#ooo#',
+ '###oo##owwwwo##o###',
+ '#ooppwww####wwwppo#',
+ '.#wwwwwww##wwwwww#.',
+ '..#wwwwwwwwwwwww#..',
+ '...###wwwwwww###...',
+ '....#rrrrrrrrrr#...',
+ '....#ooowwwwwoo#...',
+ '....##oowwwww###...',
+ '....#ooowwwwwwo#...',
+ '....#ooww##wwoo#...',
+ '....#####..#####...'
+]
+function tiger(x,y,t,holding){
+ ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(2,2)
+ if(!holding)ctx.rotate(.18)
+ const palette={'#':ink,o:'#ff932c',h:'#ffcb51',p:'#ff8472',w:'#fff0c7',W:'white',r:'#ea3742'}
+ for(let i=0;i<10;i++){
+  let a=-6-i*.72,b=6-i*.45+Math.sin(t*5+i*.34)*1.4
+  box(a-1,b-1,4,4,ink);box(a,b,2,2,i%4<2?ink:palette.o)
+ }
+ cub.forEach((line,j)=>[...line].forEach((p,i)=>{
+  if(p!=='.')box(i-10,j-10,1,1,palette[p])
+ }))
+ if(!holding){
+  for(const i of [-5,3]){box(i,-2,3,2,palette.o);box(i+1,-1,2,2,ink);box(i+1,-1,1,1,"white")}
+ }
+ if(holding){
+  box(3,2,2,12,'#ae6134');box(3,2,1,12,'#fff097')
+  for(let i of [3,7]){
+   box(1,i,6,4,ink);box(2,i+1,4,2,palette.w)
+  }
+ }
+ ctx.restore()
+}
+let audio,enabled=true
+function boom(big){
+ if(!audio||!enabled)return
+ const now=audio.currentTime
+ for(const [hz,end,v] of [[190,43,.46],[95,34,.3],[740,370,.06]]){
+  const o=audio.createOscillator(),g=audio.createGain(),d=big?1.35:.86
+  o.frequency.setValueAtTime(hz,now)
+  o.frequency.exponentialRampToValueAtTime(end,now+.19)
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(v,now+.013)
+  g.gain.exponentialRampToValueAtTime(.0001,now+d)
+  o.connect(g).connect(audio.destination);o.start();o.stop(now+d)
+ }
+}
+$('#sound').onclick=()=>{
+ enabled=!enabled
+ $('#sound').textContent='♪ 音 '+(enabled?'ON':'OFF')
+ if(audio)enabled?audio.resume():audio.suspend()
+}
+let phase='surface',since=0,depth=0,log=[],questions,drop=0,duration=1,hit=-10
+const setPhase=p=>{phase=p;since=performance.now()/1000}
+$('#start').onclick=()=>{
+ if(window.AudioContext)audio??=new AudioContext()
+ if(enabled)audio?.resume()
+ questions=expedition().questions
+ $('#intro').hidden=$('#start').hidden=true
+ setPhase('jump')
+}
+function ask(){
+ setPhase('ask')
+ $('footer').hidden=$('#ask').hidden=false
+ $('#reveal').hidden=true
+ $('#step').textContent='QUESTION  0'+(log.length+1)+' / 08'
+ $('#prompt').textContent=questions[log.length].prompt
+ $('input').value='';$('input').focus()
+}
+function submitResult(result){
+ if(phase!=='ask')return
+ if(performance.now()/1000-since>=20)result=noAnswer('timeout')
+ if(result.outcome==='wrong'){
+  $('#step').textContent='もう一度！　別の答えを試そう'
+  $('input').select();return
+ }
+ $('footer').hidden=true
+ log.push(result);drop=result.gain
+ duration=drop ? .78+drop/560:.18
+ setPhase('fall')
+}
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ if(phase==='ask'&&$('input').value.trim())submitResult(evaluateAnswer(questions[log.length],$('input').value))
+}
+$('#skip').onclick=()=>submitResult(noAnswer('pass'))
+function reveal(){
+ const r=log.at(-1),tier=tierOf(r)
+ setPhase('reveal')
+ $('footer').hidden=$('#reveal').hidden=false;$('#ask').hidden=true
+ $('#rank').textContent=tier.name||OUTCOME_TEXT[r.outcome]
+ $('#rank').style.color=tier.color
+ $('#detail').textContent=drop?r.canonical+'　｜　推定回答率 '+(100*r.probability).toFixed(1)+'%　／　↓ '+drop+' m':'深度はそのまま'
+ $('#next').textContent=log.length===8?'探索結果を見る':'次の問題へ　▶'
+}
+$('#next').onclick=()=>{
+ if(log.length<8)return ask()
+ setPhase('end')
+ $('footer').hidden=$('header').hidden=true
+ $('#results').hidden=false
+ $('#total').innerHTML='到達深度　<strong>'+depth+' m</strong>'
+ $('#rows').innerHTML=log.map((r,i)=>'<article><span>0'+(i+1)+'　'+(r.canonical||OUTCOME_TEXT[r.outcome])+'</span><span style="color:'+tierOf(r).color+'">'+(tierOf(r).name||'—')+'　'+r.gain+' m</span></article>').join('')
+}
+$('#again').onclick=()=>location.reload()
+function draw(ms){
+ const t=ms/1000,age=t-since
+ const waiting=phase==='surface',jumping=phase==='jump',falling=phase==='fall'
+ const jump=waiting?0:jumping?clamp(age/.59):1
+ const enter=waiting?0:jumping?clamp((age-.59)/.94):1
+ const shift=enter*enter*(3-2*enter)*290
+ const progress=falling?clamp(age/duration):0
+ const distance=depth+drop*progress*progress*(3-2*progress)
+ const L=layers.findLast(l=>l[0]<=distance)
+ const swing=Math.sin(t*2.45)*enter*64
+ const x=240+swing,y=148-49*enter+swing*swing/330+Math.sin(progress*Math.PI)*36
+ const pulse=clamp(1-(t-hit)/.75)**2
+ ctx.save()
+ ctx.translate(x,y);ctx.scale(1+pulse*.29,1+pulse*.29);ctx.translate(-x,-y)
+ cave(shift+distance*1.8,L,t)
+ if(enter<1){
+  ctx.save();ctx.translate(0,-shift);surface(t)
+  box(0,176,202,98,'#151128');box(278,176,202,98,'#151128')
+  for(let i=0;i<140;i++){
+   const a=rand(i)*480
+   if(a<182||a>278)box(a,177+rand(i+1)*90,rand(i+2)*20,6,'#342038')
+  }
+  ctx.restore()
+ }
+ for(let j=106-Math.floor(shift);j<y+36;j++){
+  const a=x+swing*Math.min(0,j-y)/208
+  box(a-2,j,5,1,ink);box(a-1,j,3,1,(j+Math.floor(distance))%6<2?'#b36936':'#ffcf72')
+ }
+ for(let i=0;i<78;i++){
+  const a=rand(i)*480+Math.sin(t+i)*6,b=270-((rand(i+3)*270+t*9+distance*.7+shift)%270)
+  box(a,b,i%3?1:2,falling?5:1,enter?L[5]:'#ffe588')
+ }
+ halo(x,y,48,'#ffb63744')
+ tiger(166+(x-8-166)*jump,y-49*Math.sin(jump*Math.PI)+Math.sin(t*4)*(1-jump),t,jump===1)
+ if(pulse){
+  halo(x,y,95,'#fff6ac'+Math.round(pulse*140).toString(16).padStart(2,'0'))
+  for(let i=0;i<45;i++){
+   const r=23+(1-pulse)*rand(i)*94
+   box(x+r*Math.sin(i*4),y+r*Math.cos(i*4),3,3,tierOf(log.at(-1)).color)
+  }
+ }
+ ctx.restore()
+ if(!waiting&&!jumping&&phase!=='end'){
+  $('header').hidden=false
+  const hud=L[1]+'　◆　<strong>'+Math.floor(distance)+' m</strong>'
+  if($('header').innerHTML!==hud)$('header').innerHTML=hud
+ }
+ if(jumping&&enter===1)ask()
+ if(phase==='ask'&&!jumping){
+  $('#timer').textContent='◷ '+Math.max(0,Math.ceil(20-age))+' s'
+  if(age>=20)submitResult(noAnswer('timeout'))
+ }
+ if(falling&&progress===1){
+  depth+=drop
+  if(drop>=350){hit=t;boom(drop===500)}
+  setPhase('land')
+ }else if(phase==='land'&&age>.42)reveal()
+ requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
+</script></html>
