@@ -100,8 +100,165 @@ article strong{text-align:right}
 #vista{background:linear-gradient(transparent 79%,#020917aa)}
 #vista div{font:700 1.55cqw var(--serif);letter-spacing:.13em;position:absolute;bottom:6.5%;left:4%;text-shadow:0 2px 4px #000}
 
+/* Shared pixel type and squared controls */
+:root{--serif:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+body{height:100vh;height:100dvh;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+main{width:min(100vw,177.7778vh);width:min(100vw,177.7778dvh);height:auto}
+h1 b{color:#ffdc84;-webkit-text-stroke:.18cqw #ffdc84;text-shadow:0 .4cqw #c96829,0 .63cqw #351c31}
+h1 em{font-weight:900}
+.brand,.meta,#badge,#depth strong,#total,#gain,#rank{font-family:ui-monospace,Menlo,Consolas,monospace}
+#rank span{color:var(--accent);text-shadow:0 .35cqw #352540,0 .55cqw #121127}
+button,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.icon{border-radius:0;clip-path:polygon(0 12%,12% 12%,12% 0,88% 0,88% 12%,100% 12%,100% 88%,88% 88%,88% 100%,12% 100%,12% 88%,0 88%)}
+.cta:after{background:linear-gradient(#fff1ac 8%,#ffcc65 8% 83%,#ffae46 83%)}
+.cta:before{background:#aa4f2b}
+#home{background:linear-gradient(90deg,#080e1ee0,#0d122496 32%,transparent 54%)}
+#prompt{font-weight:800}
+#stars i{clip-path:polygon(40% 0,60% 0,60% 20%,70% 20%,70% 30%,100% 30%,100% 50%,85% 50%,85% 60%,75% 60%,75% 80%,85% 80%,85% 100%,65% 100%,65% 90%,55% 90%,55% 80%,45% 80%,45% 90%,35% 90%,35% 100%,15% 100%,15% 80%,25% 80%,25% 60%,15% 60%,15% 50%,0 50%,0 30%,30% 30%,30% 20%,40% 20%)}
+canvas{display:block}
+@media (max-width:1000px), (pointer:coarse), (max-aspect-ratio:1/1){
+ body{display:block;position:fixed;inset:0}
+ main{width:100%;height:var(--visible,100%);top:var(--offset,0px);aspect-ratio:auto;container-type:size;background:#0b1024}
+ canvas{inset:auto auto 50% 50%;width:max(100cqw,177.778cqh);height:max(56.25cqw,100cqh);transform:translate(-50%,50%)}
+ nav{top:max(env(safe-area-inset-top),3%);right:max(4%,env(safe-area-inset-right))}
+ .icon{width:clamp(40px,7cqh,56px);height:clamp(40px,7cqh,56px);padding:10px}
+ input{font-size:max(16px,1.55cqw)}
+ .entry{width:76%;min-height:42px}
+ #send,#skip{font-size:max(14px,1.45cqw)}
+ #skip{min-width:54px}
+ #send{min-width:100px}
+ #feedback{font-size:12px}
+ #panel{bottom:max(6%,22px)}
+ #prompt{font-size:clamp(14px,2.05cqw,23px);line-height:1.32;margin:.65em auto}
+ .meta{font-size:max(12px,1.25cqw)}
+ #timer{font-size:max(13px,1.35cqw)}
+ #help{font-size:max(12px,1.02cqw)}
+ #continue .cta,#again,#home #start{min-height:44px;min-width:180px;font-size:max(15px,1.65cqw)}
+ #results .textBtn,#back{font-size:14px;min-height:40px}
+ #results{padding:4% 6%;gap:4%}
+ #rows{width:53%}
+ article{padding:.73cqw 0}
+ #rank{font-size:min(8.4cqw,15cqh)}
+ #gain{font-size:7cqh}
+ #badge{font-size:max(11px,1.15cqw)}
+ #detail{font-size:max(14px,1.5cqw)}
+ #stars i{width:4cqh;height:4cqh}
+ #depth strong{font-size:max(21px,3.18cqw)}
+ #zone{font-size:max(13px,1.23cqw)}
+ #depth span{font-size:max(13px,1.45cqw)}
+}
+@media (max-aspect-ratio: 6/5){
+ main{background:linear-gradient(#171432,#292047 40%,#0a1021 64%)}
+ canvas{width:auto;height:75%;aspect-ratio:16/9;bottom:auto;top:0;transform:translateX(-50%);mask-image:linear-gradient(black 83%,transparent)}
+ main[data-phase=surface] canvas,main[data-phase=jump] canvas{height:min(74%,140cqw);top:auto;bottom:8%;transform:translateX(-65%);mask-image:linear-gradient(transparent,black 14% 93%,transparent)}
+ main[data-phase=jump] canvas{transform:translateX(-50%);bottom:25%;height:75%;transition:transform .92s .65s,bottom .92s .65s,height .92s .65s}
+ main[data-phase=reveal] canvas,main[data-phase=end] canvas{height:100%;mask-image:none}
+ main[data-phase=vista] canvas{height:max(65cqw,68%);mask-image:linear-gradient(transparent,black 12% 91%,transparent);top:13%}
+ #home{background:linear-gradient(#10132cb5,transparent 46%,transparent 70%,#070f22 94%)}
+ .brand{font-size:clamp(11px,2.8cqw,16px);top:max(4%,env(safe-area-inset-top));left:6%;gap:2cqw}
+ .brand svg{width:1.8em;height:1.8em}
+ .logo{inset:0;width:auto}
+ h1{position:absolute;left:0;right:0;top:11%;font-size:min(21cqw,11.2cqh);line-height:1.12}
+ h1 em{font-size:min(7cqw,4.4cqh);gap:.55em}
+ h1 em:before,h1 em:after,.lined:before,.lined:after{width:11cqw}
+ .logo p{position:absolute;top:32%;width:100%;font-size:clamp(13px,3.9cqw,21px);letter-spacing:.07em;margin:0;text-shadow:0 2px 2px #10142b,0 0 8px #161125}
+ #home #start{position:absolute;bottom:10%;left:15%;width:70%;min-height:clamp(46px,7.6cqh,66px);font-size:clamp(16px,4.55cqw,24px);padding:0 0 .35em}
+ .cta:after{inset:2px 2px 5px}
+ .arrow,#send .arrow{width:.66em;height:.66em;margin-left:.85em}
+ #home .lined{position:absolute;bottom:max(4.8%,env(safe-area-inset-bottom));width:100%;font-size:clamp(11px,2.85cqw,15px);gap:1em}
+ #ask{background:linear-gradient(transparent 48%,#080e20e8 69%,#080e20 80%)}
+ #depth{left:6%;top:max(4%,env(safe-area-inset-top))}
+ #zone{gap:9px;font-size:clamp(13px,3.2cqw,18px)}
+ #zone:before{width:6px;height:6px}
+ #depth strong{font-size:clamp(25px,6.6cqw,38px)}
+ #track{left:6%;height:29%;top:21%}
+ #track i{width:8px;height:8px}
+ #help{font-size:12px;top:52%;bottom:auto;padding:5px 9px}
+ #panel{width:90%;left:5%;bottom:max(6%,32px,env(safe-area-inset-bottom))}
+ .meta,.entry{width:100%;gap:9px}
+ .meta,#timer{font-size:clamp(14px,3.4cqw,20px)}
+ .meter{height:3px}
+ #prompt{font-size:clamp(16px,4.65cqw,25px);line-height:1.48;margin:.8em auto;letter-spacing:0}
+ .entry{display:grid;grid-template-columns:1fr 2.2fr;min-height:0;gap:10px}
+ input{grid-column:span 2;width:100%;padding:0 .85em;border-radius:3px;height:clamp(46px,6.8cqh,64px);font-size:clamp(17px,4.3cqw,22px)}
+ #skip{grid-row:2;grid-column:1;background:#17213c;border:1px solid #62617a;border-radius:3px}
+ #skip,#send{font-size:clamp(16px,4cqw,22px);height:clamp(45px,6.8cqh,64px)}
+ #feedback{font-size:clamp(11px,2.86cqw,15px);top:103%}
+ #rank{font-size:min(15.8cqw,11cqh);top:42%;letter-spacing:0}
+ #rank[data-long]{font-size:min(11.7cqw,10cqh)}
+ #badge{font-size:14px;top:7%}
+ #stars{top:55%;gap:3cqw}
+ #stars i{width:min(6.6cqw,4cqh);height:min(6.6cqw,4cqh)}
+ #summary{top:64%}
+ #detail{font-size:clamp(13px,3.65cqw,20px);padding:0 4cqw}
+ #gain{font-size:min(11cqw,7cqh);margin-top:1.4cqh}
+ #continue{bottom:9%}
+ #continue .cta,#again{width:min(69cqw,340px);font-size:clamp(16px,4.25cqw,22px);height:clamp(46px,7cqh,65px)}
+ #results{flex-direction:column;padding:7cqh 5% 4cqh;gap:2.3cqh;background:#060b1ac9;justify-content:center}
+ #results section{flex:none;display:contents}
+ #results .lined{font-size:13px}
+ #results h2{font-size:clamp(16px,4.4cqw,22px);margin:0}
+ #total{font-size:min(13cqw,7cqh);margin:0}
+ #results section>div:last-child{order:3}
+ #rows{width:100%;padding:1cqh 3cqw}
+ #again{order:2}
+ #results .textBtn{font-size:clamp(14px,3.6cqw,19px);padding:0 4cqw;margin:0}
+ article{padding:1cqh 0;gap:1.1cqw;font-size:clamp(12px,3.5cqw,20px)}
+ article small,article b{font-size:clamp(10px,2.65cqw,16px)}
+ #vista div{font-size:14px;left:5%;bottom:6%}
+ #back{padding:0 12px}
+}
+/* A soft keyboard can leave as little as 270px in the visual viewport. */
+@media (max-width:1000px), (pointer:coarse),(max-aspect-ratio: 6/5){
+ @container (height < 560px){
+  #help{display:none}
+  #panel{width:90%;left:5%;bottom:24px}
+  #prompt{font-size:clamp(14px,4.3cqh,19px);line-height:1.25;margin:.48em auto}
+  .meta{font-size:12px}
+  .entry{display:flex;gap:6px;min-height:0}
+  .entry input{height:43px;font-size:16px;flex:1;padding:0 .55em}
+  #send,#skip{height:43px;font-size:14px}
+  #send{min-width:78px}
+  #skip{min-width:46px}
+  #send .arrow{display:none}
+  #ask{background:linear-gradient(transparent 40%,#050914ed 72%)}
+  #feedback{font-size:11px}
+ }
+ @container (height < 320px){
+  #track,#depth{display:none}
+  #panel{bottom:19px}
+  #ask{background:#050914b0}
+  #prompt{font-size:14px;margin:.3em auto}
+  #feedback{font-size:10px}
+ }
+}
+@media (max-aspect-ratio:6/5) {
+ #home #start{letter-spacing:.08em}
+ #rank[data-long]{letter-spacing:.015em}
+ #hud{background:linear-gradient(#030b1caa,transparent 23%)}
+ #ask{background:linear-gradient(transparent 46%,#080e20ee 69%,#080e20 78%)}
+ #home .lined{color:#ffdc92}
+}
+@media (max-height:470px) and (orientation:landscape){
+ .logo{top:15%}
+ .logo p{margin:1.4cqw 0}
+ #home #start{min-height:42px}
+ #home .lined{font-size:11px}
+ #results{padding:2% 5%}
+ #rows{padding:.2cqw 1cqw}
+ article{padding:.58cqw 0;font-size:12px}article b{font-size:10px}
+ #results .textBtn{margin-top:.8cqw}
+ #continue{bottom:5%}
+ #summary{top:62%}
+ #badge{font-size:10px}
+}
+@media (max-height:260px) and (orientation:landscape){
+ #panel{width:82%;left:9%}
+ #ask{background:#050914cd}
+ #prompt{font-size:13px}
+}
 </style>
-<main>
+<main data-phase="surface">
 <canvas width="960" height="540" aria-label="子トラとロープ。出題中はドラッグで揺らせます"></canvas>
 <nav>
 <button class="icon" id="sound" aria-label="効果音" aria-pressed="true" title="効果音">
@@ -124,7 +281,7 @@ article strong{text-align:right}
 <div id="panel">
 <div class="meta"><span id="step"></span><div class="meter"><i id="remaining"></i></div><span id="timer">20 s</span></div>
 <div id="prompt"></div>
-<div class="entry"><input aria-labelledby="prompt" placeholder="答えを入力" autocomplete="off" maxlength="60"><button type="button" class="cta" id="send">回答する<i class="arrow"></i></button><button type="button" id="skip">パス</button></div>
+<div class="entry"><input enterkeyhint="send" type="text" autocorrect="off" autocapitalize="off" aria-labelledby="prompt" placeholder="答えを入力" autocomplete="off" maxlength="60"><button type="button" class="cta" id="send">回答する<i class="arrow"></i></button><button type="button" id="skip">パス</button></div>
 <div id="feedback" role="status"></div></div>
 </footer>
 <section class="full" id="reveal" aria-live="polite" hidden>
@@ -144,8 +301,6 @@ import {expedition,evaluateAnswer,tierOf,noAnswer,OUTCOME_TEXT} from './js/quiz.
 
 const $=s=>document.querySelector(s)
 const canvas=$('canvas'), ctx=canvas.getContext('2d',{alpha:false})
-const art=new Image()
-art.src='assets/depths.webp'
 const {sin,cos,PI,round,abs,min,max,floor}=Math
 const TAU=PI*2, clamp=(x,l=0,h=1)=>max(l,min(h,x)), mix=(a,b,u)=>a+(b-a)*u
 function smooth(u){u=clamp(u);return u*u*(3-2*u)}
@@ -177,13 +332,240 @@ function link(x,y,u,v,w,c){
 const zones=[[0,'水鏡の洞窟'],[250,'蒼晶の回廊'],[550,'忘れられた参道'],[850,'地底の帝都'],[1450,'黄金の天守'],[2400,'深淵の御殿']]
 const zoneAt=m=>zones.findLast(l=>m>=l[0])[1]
 const viewAt=m=>clamp(Math.log1p(m/520)/Math.log1p(4000/520))
-const plates=[[1,536],[541,535],[1081,536]]
-// Each plate has a separate focal point. All scenery recedes as the lens widens.
-function plate(i,zoom,fx,fy){
- const [top,h]=plates[i]
- const w=971/zoom,sh=h/zoom
- if(art.naturalWidth)ctx.drawImage(art,(971-w)*fx,top+(h-sh)*fy,w,sh,0,0,960,540)
+// Scenery is drawn in integer pixels. Each 320 × 180 background is cached once.
+const scenery=[]
+function paintWorld(index){
+ const tile=document.createElement('canvas')
+ tile.width=320;tile.height=180
+ const p=tile.getContext('2d')
+ const r=(x,y,w,h,c)=>{
+  p.fillStyle=c;p.fillRect(round(x),round(y),round(w),round(h))
+ }
+ const dot=(x,y,c)=>r(x,y,1,1,c)
+ function disk(x,y,rad,c,aspect=1){
+  for(let j=-rad;j<=rad;j++){
+   const w=round(Math.sqrt(rad*rad-j*j)*aspect)
+   r(x-w,y+j,2*w+1,1,c)
+  }
+ }
+ function bands(stops){
+  for(let i=0;i<stops.length;i++){
+   const [top,color]=stops[i]
+   r(0,top,320,180-top,color)
+   if(i)for(let j=-2;j<2;j++)for(let x=j&1;x<320;x+=2){
+    if(j<0)dot(x,top+j,color)
+    else dot(x,top+j,stops[i-1][1])
+   }
+  }
+ }
+ function mountain(base,amp,c,seed,trees=false){
+  for(let x=0;x<320;x++){
+   const y=round(base+amp*(sin(x*.052+seed)+.42*sin(x*.15+seed*3)+.17*sin(x*.31+seed))+.9*rand(x))
+   r(x,y,1,180-y,c)
+   if(trees&&x%4===0)pine(x,y+2,5+round(rand(x+seed)*10),c)
+  }
+ }
+ function pine(x,y,h,c){
+  r(x,y-h,1,h,c)
+  for(let j=0;j<h*.9;j++){
+   let w=floor(.12*j+(j%5)*.5)
+   r(x-w,y-h+j,2*w+1,1,c)
+  }
+ }
+ function cloud(x,y,w,c,edge){
+  for(let k=0;k<w;k++){
+   let a=Math.floor(sin(PI*k/w)*(3+2*sin(k*.3)+sin(k*.76)))
+   r(x+k,y-a,1,a+1,c)
+  }
+  r(x-6,y,w+11,1,edge);r(x+6,y+2,w*.52,1,edge)
+ }
+ function keep(x,y,s,floors,c,roof,trim,light){
+  for(let i=0;i<floors;i++){
+   const w=round(s*(1-i*.1)),h=round(s*.52)
+   r(x-w,y-h,2*w+1,h+1,c)
+   r(x-w-2,y,2*w+5,1,trim)
+   for(let u=1-w;u<w;u+=max(2,round(s/4))){
+    r(x+u,y-h+1,1,max(1,h-2),trim)
+    if(rand(x+y+u)>.28)r(x+u+1,y-h+2,max(1,round(s/4)-2),max(1,h-4),light)
+   }
+   y-=h
+   const e=w+round(s*.43)
+   for(let a=-e;a<=e;a++){
+    const v=abs(a)/e
+    const b=round(e*(.38*(1-v)**2+.13*v**8))
+    r(x+a,y-b,1,b+1,roof)
+    dot(x+a,y-b,trim)
+    if(v>.89)r(x+a,y-b+1,1,b,c)
+   }
+   r(x-e,y+1,2*e+1,1,c)
+   y-=round(.32*e)
+  }
+  r(x,y-round(s*.55),1,round(s*.6),roof)
+  r(x-1,y-round(s*.54),3,1,trim)
+  dot(x,y-round(s*.54)-2,light)
+ }
+ function arch(x,y,width,c,cap){
+  const rad=floor(width/2)
+  for(let k=0;k<=width;k++){
+   const d=k-rad
+   const h=abs(d)>=rad-2?95:rad-round(Math.sqrt((rad-2)**2-d*d))+3
+   r(x+k,y,1,h,c)
+   if(k%4===0)r(x+k,y-3,1,3,c)
+  }
+  r(x,y-3,width,1,c);r(x,y,width,1,cap)
+ }
+ if(index===0){
+  // Dusk, distant ridge and wind-swept pine.
+  bands([[0,'#262045'],[14,'#4c3260'],[27,'#814269'],[40,'#c55e69'],[53,'#ed8260'],[68,'#ffad64'],[82,'#ffd080']])
+  disk(239,63,24,'#fff3b0')
+  for(let j=0;j<5;j++)r(212,67+j*4,54,j<3?1:2,'#ffad64')
+  for(let i=0;i<36;i++)dot(140+round(rand(i)*179),round(rand(i+33)*34),'#ffc977')
+  for(let [x,y,w] of [[124,51,45],[168,34,43],[188,56,39],[250,44,55],[276,30,22],[224,81,58],[77,65,82]]){
+   cloud(x,y,w,'#a74765','#ffba69')
+  }
+  // Snow cap cut into angular planes
+  for(let i=-69;i<67;i++){
+   const h=round(61+.53*max(0,abs(i)-4)+sin(i/4))
+   r(183+i,h,1,40,i<(-.72*(h-60)+4*sin(i*.2))?'#754266':'#ab5362')
+   if(abs(i)<19)r(183+i,h,1,round((19-abs(i))*.33+2*sin(i*1.6)),i<0?'#dc7971':'#ffe09a')
+  }
+  mountain(91,5,'#864160',4)
+  mountain(102,9,'#533362',7)
+  mountain(112,6,'#33254e',0,true)
+  for(let x=265;x<320;x++){
+   const y=round(80+max(0,285-x)*2.3+3*sin(x*.4))
+   r(x,y,1,80,'#292144')
+   if(x%9===0)pine(x,y,11,'#292144')
+  }
+  keep(287,81,9,4,'#42213f','#221c3b','#8c3c46','#ffb452')
+  mountain(132,8,'#151932',2,true)
+  // Jagged boughs and joined groups of needles
+  for(let x=0;x<226;x++){
+   const y=round(105-x*.7+6*sin(x*.05))
+   r(x,y,1,max(1,24-x*.14),'#10152a')
+   if(x<95)r(x,0,1,139,'#10152a')
+  }
+  for(let j=0;j<125;j++){
+   const x=round(rand(j)*224),y=round(rand(j+303)*63-x*.27)
+   disk(x,y,round(3+rand(j+2)*7),'#49254a',1.8)
+   disk(x-2,y-3,round(3+rand(j+2)*7),'#151832',1.9)
+  }
+  for(let x=305;x<330;x+=3)disk(x,2+round(rand(x)*22),8,'#191832',1.8)
+ }else if(index===1){
+  // The flooded shrine
+  bands([[0,'#0a1729'],[22,'#10263b'],[43,'#144155'],[64,'#196179'],[84,'#278c92'],[108,'#60bca4'],[116,'#194a5a'],[143,'#101f36']])
+  for(let i=0;i<34;i++){
+   const x=round(rand(i)*318),h=round(rand(i+9)*59)
+   r(x,0,6,h,'#092033')
+   for(let a=0;a<14;a++)r(x+a%6,h+a,5-a%6,1,'#092033')
+  }
+  for(let i=0;i<10;i++)arch(i*35,89,35,'#16566a','#389199')
+  for(let i=0;i<12;i++){
+   const x=round(rand(3*i)*320)
+   r(x,116,15+i,1,'#87ddbd')
+   for(let a=0;a<9;a++)r((x+rand(a+i)*91)%320,118+rand(i*3+a)*27,rand(a)*22+3,1,a%2?'#409797':'#113043')
+  }
+  // Terraces built into the cave walls
+  for(let d=0;d<2;d++){
+   p.save()
+   if(d){p.translate(320,0);p.scale(-1,1)}
+   for(let y=0;y<180;y++){
+    const w=round(57+19*sin(y*.046+1)+8*sin(y*.22)+rand(y)*3)
+    r(0,y,w,1,'#0b1930')
+    r(w-8,y,8,1,'#10384b');r(w-2,y,2,1,'#1a6066')
+   }
+   for(let j=0;j<3;j++){
+    const x=91+7*j-16*d,y=55+j*32+9*d
+    r(0,y,x,180-y,'#0d2136')
+    r(0,y,x+3,2,'#34806b')
+    r(x-25,y+2,26,5,'#174256')
+    for(let u=0;u<15;u++)r(x-u*4,y,1,2+rand(u+j*5)*13,'#275e48')
+    if(j===1)keep(x-9,y-1,6,2,'#112535','#091c33','#29635d','#ffbb55')
+    for(let k=0;k<9;k++)r(x-27+k,y,1,120,k%3?'#1a7084':'#49c4c0')
+   }
+   for(let j=0;j<3;j++){
+    const x=32+16*j,y=25+j*12
+    r(x,0,3,180,'#060e23')
+    r(x+3,0,5,180,'#163549')
+    r(x+8,0,2,180,'#286565')
+    for(let u=0;u<6;u++)r(x-2,u*30,14,3,'#0b182e')
+    r(x-6,y,24,6,'#163549')
+    r(x-6,y,24,1,'#467864')
+   }
+   // Guardian lanterns and crystal beds
+   for(let j=0;j<28;j++){
+    const x=round(rand(j+8)*78),y=round(115+rand(j)*32),h=4+floor(rand(j+12)*21)
+    for(let k=0;k<h;k++){
+     const w=round(min(4,k/2))
+     r(x,y-h+k,w+1,1,'#2c91b2');r(x-w,y-h+k,w,1,'#185686');dot(x,y-h+k,'#8cebd7')
+    }
+   }
+   p.restore()
+  }
+  for(let x of [115,205]){
+   r(x-6,68,13,71,'#0a2538');r(x+3,70,2,64,'#285d62')
+   r(x-8,100,17,3,'#071728');r(x-9,119,19,6,'#102438')
+   r(x-4,78,8,8,'#391f39');r(x-3,79,6,6,'#f87631');r(x-1,80,2,4,'#ffdb73')
+  }
+  r(99,71,122,4,'#103145')
+  for(let j=-67;j<=67;j++){
+   const y=round(59-9*(j/67)**8)
+   r(160+j,y,1,6,'#0b192e');r(160+j,y,1,1,'#65b494');dot(160+j,y+6,'#d8923b')
+  }
+  r(156,63,9,11,'#111a31');r(159,65,3,6,'#f4bb54')
+ }else{
+  // Bronze sun over the imperial citadel
+  bands([[0,'#140e28'],[20,'#2f1c4a'],[39,'#592956'],[57,'#943658'],[78,'#dd5a51'],[94,'#ff9a55'],[120,'#57204a'],[151,'#23132a']])
+  const sunX=199
+  disk(sunX,62,48,'#ec8842');disk(sunX,62,46,'#88324e')
+  disk(sunX,62,41,'#ffc15a');disk(sunX,62,38,'#ed8031')
+  for(let j=0;j<24;j++){
+   const a=j*TAU/24
+   for(let k=9;k<37;k++)disk(round(sunX+cos(a)*k),round(62+sin(a)*k),round(sin((k-9)/28*PI)*2),'#ffd275')
+   disk(round(sunX+cos(a)*44),round(62+sin(a)*44),1,'#ffe292')
+  }
+  mountain(80,16,'#472049',41)
+  for(let j=0;j<17;j++){
+   const x=j*21,y=53+round(rand(j+6)*36)
+   r(x-7,y,16,83,'#472049')
+   keep(x,y,4,2+j%3,'#562044','#331838','#7e3155','#ff9a56')
+  }
+  for(let x=0;x<320;x+=23)arch(x,83,23,'#2e173d','#e06837')
+  for(let i=0;i<240;i++){
+   const x=round(rand(i)*320),y=round(rand(i+1)*83+71)
+   r(x,y,2,1,'#ffb653')
+  }
+  const palace=(x,y,size,n)=>keep(x,y,size,n,'#762434','#1a1633','#bb4837','#ffca59')
+  r(153,88,91,37,'#391637')
+  palace(199,79,16,4)
+  palace(161,89,8,3);palace(237,89,8,3)
+  palace(199,96,27,1)
+  for(let i=0;i<8;i++)arch(i*44,103,44,'#211534','#ffa436')
+  for(let x of [28,88,152,242,288]){
+   const y=x===88?81:108
+   r(x-15,y,31,79,'#19142d')
+   palace(x,y,12,x===88?5:3)
+   for(let j=0;j<5;j++)r(x-12+j*6,y+6,3,13,'#b93c2e')
+  }
+  for(let i=0;i<14;i++){
+   const x=round(rand(i)*320)
+   r(x,119,2,61,'#ee582c');r(x+2,117,2,63,'#ffbc3e')
+  }
+  for(let i=0;i<7;i++)arch(i*51,136,51,'#110f25','#ff7c31')
+  for(let j=0;j<35;j++){
+   let x=round(rand(j)*320),h=round((5+rand(j+13)*31)*(abs(x-175)/150))
+   for(let a=0;a<h;a++)r(x+a*.29,a,1+round(12*(1-a/h)**2),1,'#100e21')
+  }
+ }
+ return tile
 }
+function plate(i,zoom,fx,fy){
+ 
+ const tile=scenery[i]??=paintWorld(i)
+ const width=round(320/zoom),height=round(180/zoom)
+ ctx.drawImage(tile,round((320-width)*fx),round((180-height)*fy),width,height,0,0,960,540)
+}
+
 function lantern(x,y,t,scale=1){
  ctx.save();ctx.translate(round(x),round(y));ctx.scale(scale,scale)
  glow(0,2,58,'#ff852989')
@@ -465,18 +847,19 @@ function grip(){
  return {x:480+length*sin(rope.angle),y:pivot+length*cos(rope.angle)}
 }
 function simulate(dt,t){
+ const limit=swingLimit()
  const r=rope
  // Fixed short substeps keep the pendulum stable at a low frame rate.
  while(dt>0){
   const h=min(1/120,dt);dt-=h
   if(r.pointerId!==null){
-   const target=clamp(Math.atan2(pointer.x-480,max(60,pointer.y-pivot))+r.offset,-.84,.84)
+   const target=clamp(Math.atan2(pointer.x-480,max(60,pointer.y-pivot))+r.offset,-limit,limit)
    r.omega+=(195*(target-r.angle)-22*r.omega)*h
   }else{
-   r.omega+=(-5.76*sin(r.angle)-.66*r.omega+.60*cos(t*2.35))*h
+   r.omega+=(-5.76*sin(r.angle)-.66*r.omega+min(.60,limit*1.14)*cos(t*2.35))*h
   }
   r.angle+=r.omega*h
-  if(abs(r.angle)>.87){r.angle=clamp(r.angle,-.87,.87);r.omega*=-.36}
+  if(abs(r.angle)>limit){r.angle=clamp(r.angle,-limit,limit);r.omega*=-.36}
  }
 }
 function hanging(t,m,entry,down){
@@ -675,6 +1058,26 @@ $('#sound').onclick=()=>{
  if(enabled){unlock();pluck()}else audio?.suspend()
 }
 
+// Keep the answer row above the keyboard on iOS and Android. Do not pull
+// the keyboard up until the player explicitly taps the answer field.
+const stage=$('main')
+const coarse=()=>!!window.matchMedia?.('(pointer: coarse), (max-width: 760px)').matches
+function fitViewport(){
+ const v=window.visualViewport
+ if(!v||v.scale>1.01)return
+ stage.style.setProperty('--visible',Math.round(v.height)+'px')
+ stage.style.setProperty('--offset',Math.round(v.offsetTop)+'px')
+}
+fitViewport()
+window.visualViewport?.addEventListener('resize',fitViewport)
+window.visualViewport?.addEventListener('scroll',fitViewport)
+window.addEventListener('resize',fitViewport)
+function swingLimit(){
+ const rect=canvas.getBoundingClientRect()
+ const visible=stage.clientWidth||rect.width
+ return clamp((visible/rect.width*480-87)/length,.21,.87)
+}
+
 let phase='surface',since=0,depth=0,log=[],questions,drop=0,duration=1,hit=-10
 const clock=()=>performance.now()/1000
 function release(){
@@ -684,7 +1087,7 @@ function release(){
 }
 function setPhase(p){
  release()
- phase=p;since=clock()
+ phase=p;since=clock();stage.setAttribute('data-phase',p)
  for(const [name,visible] of Object.entries({
   home:p==='surface',hud:['ask','fall','land'].includes(p),ask:p==='ask',reveal:p==='reveal',results:p==='end',vista:p==='vista'
  }))$('#'+name).hidden=!visible
@@ -702,13 +1105,14 @@ $('#return').onclick=()=>{particles=[];setPhase('surface')}
 function ask(){
  setPhase('ask')
  particles=[]
+ $('#help').textContent=coarse()?'↔　ロープを指で動かそう':'↔　ロープをドラッグしてみよう'
  $('#help').hidden=rope.dragged||log.length>0
  $('#step').textContent='Q 0'+(log.length+1)+'  /  08'
  $('#track').innerHTML=questions.map((_,i)=>i===log.length?'<i class="current"></i>':
   i<log.length?'<i style="background:'+accents[levelOf(log[i])]+'"></i>':'<i></i>').join('')
  $('#prompt').textContent=questions[log.length].prompt
  composing=false;$('#feedback').textContent=''
- field.value='';field.focus()
+ field.value='';if(!coarse())field.focus()
  timer(0)
 }
 function timer(age){
@@ -727,7 +1131,7 @@ function submitResult(result){
  }
  log.push(result);drop=result.gain
  duration=drop?1+drop/660:.14
- setPhase('fall')
+ field.blur?.();setPhase('fall')
  $('#help').hidden=true
  if(drop)pluck(680)
 }
@@ -769,6 +1173,8 @@ function reveal(){
  $('#reveal').style.setProperty('--accent',color)
  $('#badge').textContent='0'+log.length+'   /   08'
  const label=tierOf(r).name||OUTCOME_TEXT[r.outcome]
+ if(label.length>6)$('#rank').setAttribute('data-long','')
+ else $('#rank').removeAttribute?.('data-long')
  $('#rank').innerHTML=Array.from(label,(char,i)=>'<span style="animation-delay:'+i*.028+'s">'+char+'</span>').join('')
  $('#stars').innerHTML=drop?Array.from({length:5},(_,i)=>'<i class="'+(i<level?'on':'')+'" style="animation-delay:'+(i*.095+.18)+'s"></i>').join(''):''
  $('#detail').textContent=drop?r.canonical+'　・　推定回答率 '+(100*r.probability).toFixed(1)+'%':'正解例　'+questions[log.length-1].answers[0].name
@@ -837,7 +1243,7 @@ canvas.onpointermove=e=>{
 canvas.onpointerleave=()=>{pointer.inside=false}
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
  if(e.pointerId!==rope.pointerId)return
- release();canvas.style.cursor='grab';if(phase==='ask')field.focus()
+ release();canvas.style.cursor='grab';if(phase==='ask'&&!coarse())field.focus()
 }
 window.addEventListener('blur',release)
 let lastFrame=0

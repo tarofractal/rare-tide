@@ -8,21 +8,21 @@ import {QUESTION_PACKS} from '../src/questions.js'
 // Exercise the production scene loop with a manual clock, no GPU or audio.
 const page = readFileSync(new URL('../src/index.html',import.meta.url),'utf8')
 const source = page.split('<script type="module">')[1].split('</script>')[0].replace(/^import .*$/m,'')
-function game(){
+function game(phone=false){
   const noop=()=>{}
   const ctx=new Proxy({}, {get:()=>()=>({addColorStop:noop})})
   const elements={}
   const get=selector=>elements[selector]??={
-    style:{setProperty:noop},select:noop,focus:noop,getContext:()=>ctx,
-    setPointerCapture:noop,releasePointerCapture:noop,hasPointerCapture:()=>true,
+    style:{setProperty:noop},setAttribute:noop,removeAttribute:noop,select:noop,focus:noop,getContext:()=>ctx,
+    clientWidth:phone?390:960,setPointerCapture:noop,releasePointerCapture:noop,hasPointerCapture:()=>true,
     getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})
   }
   let now=0,frame
   const sandbox={
-    ...quiz, document:{querySelector:get,addEventListener:noop},window:{addEventListener:noop},
+    ...quiz, document:{createElement:()=>({getContext:()=>ctx}),querySelector:get,addEventListener:noop},window:{addEventListener:noop,matchMedia:()=>({matches:phone})},
     performance:{now:()=>now},requestAnimationFrame:f=>{frame=f},Image:class{naturalWidth=971}
   }
-  const api=runInNewContext(source+'\n;({grip, viewAt, ask, get phase(){return phase},get depth(){return depth},setPack(q){questions=q}})',sandbox)
+  const api=runInNewContext(source+'\n;({grip, viewAt, ask, get phase(){return phase},get depth(){return depth}, swingLimit,setPack(q){questions=q}})',sandbox)
   const tick=ms=>frame(now+=ms)
   get('#start').onclick()
   tick(500);tick(1300)
@@ -82,4 +82,20 @@ test('Pointer capture, release and pendulum return',()=>{
   for(let i=0;i<100;i++)tick(16)
   assert.ok(api.grip().x<480)
   assert.ok(api.viewAt(0)<api.viewAt(1500)&&api.viewAt(1500)<api.viewAt(4000))
+})
+
+test('Portrait limits swing and accepts a touch release without opening the keyboard',()=>{
+  const {api,get,tick}=game(true)
+  const canvas=get('canvas')
+  assert.ok(api.swingLimit()<.4)
+  let focused=false
+  get('input').focus=()=>{focused=true}
+  const event={button:0,pointerType:'touch',pointerId:11,clientX:480,clientY:215,preventDefault(){}}
+  canvas.onpointerdown(event)
+  event.clientX=660
+  canvas.onpointermove(event)
+  for(let i=0;i<30;i++)tick(16)
+  assert.ok(api.grip().x>500&&api.grip().x<605)
+  canvas.onpointerup(event)
+  assert.equal(focused,false)
 })
