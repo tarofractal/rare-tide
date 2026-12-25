@@ -5,7 +5,7 @@ await rm(at('dist/'), { recursive: true, force: true });
 await mkdir(at('dist/js/scene/'), { recursive: true });
 await cp(at('src/index.html'), at('dist/index.html'));
 await cp(at('src/style.css'), at('dist/style.css'));
-for (const name of ['boats', 'fish', 'angler.png', 'icons.png', 'tide-mark.png', 'ocean-sky.webp', 'ocean-water.webp']) {
+for (const name of ['depths.webp', 'boats', 'fish', 'angler.png', 'icons.png', 'tide-mark.png', 'ocean-sky.webp', 'ocean-water.webp']) {
   await cp(at('src/assets/' + name), at('dist/assets/' + name), { recursive: true });
 }
 for (const name of ['app.js', 'quiz.js', 'questions.js', 'history.js', 'sound.js', 'settings.js',

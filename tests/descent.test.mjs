@@ -1,0 +1,85 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
+import * as quiz from '../src/quiz.js'
+import {QUESTION_PACKS} from '../src/questions.js'
+
+// Exercise the production scene loop with a manual clock, no GPU or audio.
+const page = readFileSync(new URL('../src/index.html',import.meta.url),'utf8')
+const source = page.split('<script type="module">')[1].split('</script>')[0].replace(/^import .*$/m,'')
+function game(){
+  const noop=()=>{}
+  const ctx=new Proxy({}, {get:()=>()=>({addColorStop:noop})})
+  const elements={}
+  const get=selector=>elements[selector]??={
+    style:{setProperty:noop},select:noop,focus:noop,getContext:()=>ctx,
+    setPointerCapture:noop,releasePointerCapture:noop,hasPointerCapture:()=>true,
+    getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})
+  }
+  let now=0,frame
+  const sandbox={
+    ...quiz, document:{querySelector:get,addEventListener:noop},window:{addEventListener:noop},
+    performance:{now:()=>now},requestAnimationFrame:f=>{frame=f},Image:class{naturalWidth=971}
+  }
+  const api=runInNewContext(source+'\n;({grip, viewAt, ask, get phase(){return phase},get depth(){return depth},setPack(q){questions=q}})',sandbox)
+  const tick=ms=>frame(now+=ms)
+  get('#start').onclick()
+  tick(500);tick(1300)
+  assert.equal(api.phase,'ask')
+  return {api,tick,get}
+}
+
+test('Eight rounds resolve only after movement, preserve depth on misses and allow scenic view',()=>{
+  for(const pack of QUESTION_PACKS){
+    const {api,tick,get}=game()
+    api.setPack(pack)
+    let sum=0
+    for(const [i,q] of pack.entries()){
+      if(i===3) tick(20100)
+      else if(i===5) get('#skip').onclick()
+      else{
+        const field=get('input')
+        field.value='invalid'
+        get('#send').onclick()
+        assert.equal(api.phase,'ask')
+        const value=q.answers.at(-1).name
+        field.value=value
+        field.oncompositionstart()
+        field.onkeydown({key:'Enter'})
+        assert.equal(api.phase,'ask')
+        field.oncompositionend()
+        if(i%2) field.onkeydown({key:'Enter',preventDefault(){}})
+        else get('#send').onclick()
+        sum+=quiz.evaluateAnswer(q,value).gain
+      }
+      assert.equal(api.phase,'fall')
+      tick(2100)
+      assert.equal(api.phase,'land')
+      assert.equal(api.depth,sum)
+      tick(600);tick(500)
+      assert.equal(api.phase,'reveal')
+      get('#next').onclick()
+    }
+    assert.equal(api.phase,'end')
+    get('#look').onclick();tick(30)
+    assert.equal(api.phase,'vista')
+    get('#back').onclick()
+    assert.equal(api.phase,'end')
+  }
+})
+
+test('Pointer capture, release and pendulum return',()=>{
+  const {api,get,tick}=game()
+  const canvas=get('canvas')
+  const event={button:0,pointerId:1,clientX:480,clientY:215,preventDefault(){}}
+  canvas.onpointerdown(event)
+  event.clientX=810
+  canvas.onpointermove(event)
+  for(let i=0;i<24;i++)tick(16)
+  assert.ok(api.grip().x>680)
+  canvas.onpointerup(event)
+  for(let i=0;i<100;i++)tick(16)
+  assert.ok(api.grip().x<480)
+  assert.ok(api.viewAt(0)<api.viewAt(1500)&&api.viewAt(1500)<api.viewAt(4000))
+})
