@@ -311,10 +311,38 @@ canvas{display:block}
  #home .logo p{color:white;text-shadow:1px 1px #173956,-1px -1px #173956,0 2px 5px #173956,0 0 8px #173956}
 }
 
+#tour{display:flex;align-items:center;gap:.55em;width:auto;font-size:clamp(12px,1.14cqw,20px);padding:0 .95em}
+#tour svg{width:1.3em;height:1.3em}
+main:not([data-phase=surface]) #tour{display:none}
+#vista{background:linear-gradient(#070a1c87,transparent 20% 66%,#070b1c 97%)}
+#vista div{inset:5% auto auto 4%;text-align:left;color:var(--gold);font-size:clamp(14px,1.35cqw,26px)}
+#vista output{display:block;color:var(--cream);font:800 clamp(22px,3.15cqw,56px) ui-monospace,monospace;letter-spacing:0;margin-top:.15em}
+#vista label{display:flex;flex-direction:column;position:absolute;bottom:5%;left:5%;width:68%;text-align:left;color:#ffe8af;text-shadow:0 2px 3px #000;font-size:clamp(12px,1.16cqw,20px);letter-spacing:.1em}
+#vista small{display:flex;justify-content:space-between;font-size:inherit;line-height:1.35}
+#strata{margin:0;border:0;background:none;box-shadow:none;padding:0;flex:none;width:100%;height:clamp(32px,3.15cqw,52px);cursor:ew-resize;appearance:none;-webkit-appearance:none;touch-action:none}
+#strata:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+#vista label{--rail:linear-gradient(90deg,#996648 1%,#41bbd2 11%,#c5906a 23%,#80e6f1 35%,#a273dc 45%,#43c698 54%,#ee4a23 70%,#ffae36)}
+#strata::-webkit-slider-runnable-track{height:7px;background:var(--rail);border:1px solid #ffe5a838}
+#strata::-moz-range-track{height:7px;background:var(--rail)}
+#strata::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;margin-top:-6px;background:#ffca61;outline:2px solid #1b1721;border:2px solid #fff4cc;rotate:45deg}
+#strata::-moz-range-thumb{width:15px;height:15px;rotate:45deg;background:#ffca61;outline:2px solid #1b1721;border:2px solid #fff4cc;border-radius:0}
+#back{min-height:40px;bottom:6%;font-size:clamp(13px,1.31cqw,22px)}
+#arrival{position:absolute;left:0;right:0;bottom:19%;color:#fff5c3;letter-spacing:.2em;font-size:clamp(24px,3.75cqw,62px);text-shadow:0 3px #9b2814,0 0 .5em #ff6c1f,0 0 .8em #7a2a0b;animation:surfaceGlow 2s both}
+@keyframes surfaceGlow{0%{opacity:0;transform:translateY(12px)}22%,84%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+@media(max-aspect-ratio:6/5){
+ #vista label{bottom:11.5%;width:86%;left:7%}
+ #vista div{top:max(env(safe-area-inset-top),4%);left:6%}
+ #back{left:50%;right:auto;bottom:max(3%,env(safe-area-inset-bottom));translate:-50% 0}
+ #arrival{bottom:34%}
+ nav{gap:7px}
+ #tour{padding:0 .76em}
+ main[data-phase=vista] canvas{height:72%;top:10%}
+}
 </style>
 <main data-phase="surface">
 <canvas width="960" height="540" aria-label="子トラとロープ。出題中はドラッグで揺らせます"></canvas>
 <nav>
+<button id="tour" class="icon" aria-label="地層を下見する"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6 10 1 19 6 10 11ZM1 9 10 14 19 9V11L10 16 1 11ZM1 13 10 18 19 13V15L10 20 1 15Z"/></svg>地層の下見</button>
 <button class="icon" id="sound" aria-label="効果音" aria-pressed="true" title="効果音">
 <svg viewBox="0 0 24 24"><path d="M2 8h4l6-5v18l-6-5H2Z"/><g fill="none" stroke="currentColor" stroke-width="2"><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m15 9 7 7m0-7-7 7"/></g></svg>
 </button>
@@ -328,6 +356,7 @@ canvas{display:block}
 </section>
 <header class="full" id="hud" hidden>
 <div id="depth"><div id="zone"></div><strong id="metres">0</strong> <span>m</span></div>
+<div id="arrival" hidden>マントル突入</div>
 <div id="track"></div>
 <div id="help" hidden>↔　ロープをドラッグしてみよう</div>
 </header>
@@ -344,11 +373,18 @@ canvas{display:block}
 <div id="continue"><button class="cta" id="next"><span></span><i class="arrow"></i></button></div>
 </section>
 <section class="full" id="results" hidden>
-<section><div class="lined">探索完了</div><h2>最終到達深度</h2><div id="total"></div>
-<button class="cta" id="again">もう一度遊ぶ<i class="arrow"></i></button><div><button class="textBtn" id="look">景色を見る</button><button id="return" class="textBtn">地上へ戻る</button></div></section>
+<section><div class="lined" id="finish">探索完了</div><h2>最終到達深度</h2><div id="total"></div>
+<button class="cta" id="again">もう一度遊ぶ<i class="arrow"></i></button><div><button class="textBtn" id="look">地層を見返す</button><button id="return" class="textBtn">地上へ戻る</button></div></section>
 <div id="rows"></div>
 </section>
-<section class="full" id="vista" hidden><div></div><button id="back" class="textBtn">結果に戻る</button></section>
+<section class="full" id="vista" hidden>
+ <div><span id="formation"></span><output id="reading" for="strata"></output></div>
+ <label for="strata">深さを動かす
+  <input id="strata" type="range" min="0" max="4000" step="10" value="0" aria-label="地層の深さ">
+  <small><span>地表</span><span id="rangeEnd">4,000 m</span></small>
+ </label>
+ <button id="back" class="textBtn">結果に戻る</button>
+</section>
 </main>
 <script type="module">
 import {expedition,evaluateAnswer,tierOf,noAnswer,OUTCOME_TEXT} from './js/quiz.js';
@@ -383,9 +419,16 @@ function link(x,y,u,v,w,c){
  const n=max(1,Math.ceil(max(abs(x-u),abs(y-v))))
  for(let i=0;i<=n;i++)box(mix(x,u,i/n)-w/2,mix(y,v,i/n)-w/2,w,w,c)
 }
-const zones=[[0,'草原の洞穴'],[220,'コウモリの広間'],[495,'地底の大瀑布'],[780,'大蜘蛛の巣'],[1120,'崩れた参道'],[1320,'砂塵の回廊'],[1600,'失われた帝都'],[2150,'大蛇の神殿'],[2460,'眠れる鋳造区'],[3050,'封じられた旧都'],[3620,'深淵の王城']]
+// The eight answers cover a deliberately compressed 4 km game scale.
+const mantleDepth=3200
+const zones=[
+ [0,'草原の表土'],[50,'埋もれたガラクタ'],[260,'地下水脈'],
+ [640,'太古の海底'],[910,'恐竜の化石層'],[1300,'水晶の岩窟'],
+ [1640,'紫水晶の晶洞'],[1990,'エメラルド鉱脈'],[2270,'灼熱の岩盤'],
+ [2470,'マグマ溜まり'],[2940,'地殻の底'],[mantleDepth,'マントル']
+]
 const zoneAt=m=>zones.findLast(l=>m>=l[0])[1]
-const viewAt=m=>clamp(.68*Math.log1p(m/520)/Math.log1p(4000/520)+.32*smooth((m-1290)/500))
+const viewAt=m=>clamp(.72*Math.log1p(m/520)/Math.log1p(4000/520)+.28*smooth((m-2250)/1170))
 // The noon meadow occupies a separate, camera-fixed low-resolution plane.
 let prairie
 function paintMeadow(){
@@ -594,15 +637,6 @@ function overhang(shift,t){
  ctx.restore()
 }
 
-// World layers share a distance coordinate. The camera never swaps backgrounds.
-// Maps are cached in logical pixels and sampled at different rates for parallax.
-const strata=[]
-const cityOffset=200,cityDepth=1600
-const relicLamps=[[275,466],[130,491],[241,534],[139,603],[220,648],[254,676],[84,703],[308,712]]
-const falls=[[145,231,311],[155,236,313],[234,247,314]]
-// Keep every plane moving as the shaft widens at the cave mouth.
-const farY=m=>85+.19*m+27*(1-Math.exp(-m/220))+.063*(m-1480+Math.hypot(m-1480,180))/2
-const coal='#100f21'
 function tint(a,b,u){
  let v='#'
  for(const i of [1,3,5])v+=round(mix(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),clamp(u))).toString(16).padStart(2,'0')
@@ -623,705 +657,7 @@ function fieldCanvas(w,h){
   const n=max(abs(x-u),abs(y-v),1)
   for(let j=0;j<=n;j++)rect(mix(x,u,j/n),mix(y,v,j/n),width,width,c)
  }
- function arch(x,y,w,n,depth,stone,edge,lights){
-  for(let k=0;k<n;k++){
-   const left=x+k*w,rad=w/2
-   for(let i=0;i<w;i++){
-    const d=abs(i-rad),a=rad*.81
-    const h=d>=a?depth:rad+6-Math.sqrt(a*a-d*d)
-    rect(left+i,y,1,h,stone)
-    if(d<a)rect(left+i,y+h-2,1,1,edge)
-   }
-   for(let j=0;j<w;j+=4)if(rand(j+y+left)>.33)rect(left+j,y-3,1,3,stone)
-   rect(left,y-4,w,1,stone);rect(left,y,w,1,edge)
-   rect(left-2,y-6,5,4,stone);rect(left-1,y-5,3,2,lights)
-   rect(left+1,y+6,1,depth-8,edge)
-   rect(left-rad*.27,y+3,rad*.54,2,edge)
-  }
- }
- function roof(x,y,w,stone,trim){
-  for(let i=-w;i<=w;i++){
-   const f=abs(i)/w
-   const h=round(w*(.31*(1-f)**2+.135*f**9))
-   rect(x+i,y-h,1,h+2,stone)
-   rect(x+i,y-h,1,1,trim)
-   if(i%5===0&&h>3)rect(x+i,y-h+1,1,h-1,'#ffffff17')
-  }
-  for(let j=0;j<w;j++){
-   const u=x+round((rand(x+j+y)*2-1)*w)
-   if(j%3)rect(u,y+1,2,2,'#101322')
-   else rect(u,y+1,1,2+round(rand(u)*7),'#233d33')
-  }
-  rect(x-w,y+2,w,1,trim)
-  rect(x-w+2,y+3,w*2-3,1,stone)
- }
- function tower(x,base,w,floors,stone,trim,light){
-  let y=base
-  for(let i=0;i<floors;i++){
-   const d=max(3,round(w*(1-.08*i))),h=max(4,round(d*.52))
-   rect(x-d,y-h,2*d+1,h+1,stone)
-   for(let u=-d+1;u<d;u+=d<9?3:4){
-    rect(x+u,y-h+1,1,h-1,trim)
-    if(rand(x+y+u)>(w>=18?.43:.84))rect(x+u+1,y-h+2,d<9?1:2,max(1,h-3),light)
-   }
-   rect(x-d-1,y,d*2+3,1,trim)
-   y-=h+3
-   roof(x,y,round(d*1.38),stone,trim)
-   y-=round(.37*d)
-  }
-  rect(x,y-w*.5,1,w*.5,stone);rect(x-1,y-w*.44,3,1,trim);rect(x,y-w*.5-1,1,1,light)
- }
- return {tile,p,rect,disk,line,arch,roof,tower}
-}
-function imperialDepths(){
- const {tile,p,rect:r,disk,line,arch,roof,tower}=fieldCanvas(400,960+cityOffset)
- const stops=[[182,'#100e25'],[230,'#263e4e'],[260,'#567565'],[322,'#c38953'],[386,'#454458'],[430,'#271735'],[475,'#763046'],[540,'#ff7132'],[596,'#57203c'],[655,'#1e2c51'],[730,'#805693'],[820,'#e76533'],[920,'#38172e'],[960,'#100d26']]
- for(let j=1;j<stops.length;j++){
-  const [from,a]=stops[j-1],[to,b]=stops[j]
-  for(let y=from;y<to;y++){
-   const c=tint(a,b,round((y-from)/(to-from)*15)/15)
-   r(0,y+cityOffset,400,1,c)
-  }
- }
- function rock(x,y,w,h,c,edge){
-  r(x,y,w,h,c)
-  for(let i=0;i<w;i++){
-   const a=rand(i+x+y)
-   const len=round(h*(.15+.45*rand(i+x)+.4*sin(i*.29)**2))
-   r(x+i,y,1,len,a>.65?edge:c)
-   if(a>.73)r(x+i,y+len,1,2,edge)
-  }
-  r(x-2,y,w+4,3,c);r(x-1,y,w+2,1,edge)
- }
- function spires(start,end,base,count,color,windowColor){
-  for(let i=0;i<count;i++){
-   const x=round(mix(start,end,i/count)),h=round(6+rand(i+base)*38)
-   r(x-3,base-h,7,h+33,color)
-   r(x-1,base-h-5,3,5,color)
-   for(let k=0;k<h;k+=4)if(rand(k+base+i)>.53)r(x-2,base-h+k,2,1,windowColor)
-  }
- }
- // A continuous cut through the cave. Work in world pixels, starting at y=0.
- const shades=[[0,'#171d28'],[54,'#4a4641'],[91,'#837258'],[145,'#324051'],[188,'#3a6072'],[235,'#182c51'],[282,'#277d91'],[318,'#28435b'],[349,'#452b45'],[383,'#100e25']]
- for(let i=1;i<shades.length;i++){
-  const [v,a]=shades[i-1],[u,b]=shades[i]
-  for(let y=v;y<u;y++)r(0,y,400,1,tint(a,b,round(14*(y-v)/(u-v))/14))
- }
- // Teeth of limestone, with broken shelves of different scale and aspect.
- function crag(x,base,w,h,c,lit,seed){
-  const sign=h<0?-1:1
-  for(let j=0;j<abs(h);j++){
-   const t=j/abs(h),q=floor(j/4)
-   const center=x+round(sin(seed)*j*.12+sin(q*.63+seed)*2)
-   const rad=max(0,round(w*(1-t)**1.48*(.84+.23*rand(q+seed))))
-   const e=round(rad*(.14+.5*rand(q+seed+4)))
-   r(center-rad,base+j*sign,rad*2+1,1,c)
-   if(rad>1)r(x>200?center-rad:center+rad-e+1,base+j*sign,e,1,lit)
-  }
- }
- // Fine spray over the pools and drifting light from an opening in the roof.
- for(const [floorY,cap,shade,edge] of [[132,0,'#403c39','#534c42'],[234,121,'#183759','#204867'],[340,233,'#25224e','#413368']]){
-  for(let k=0;k<18;k++){
-   const x=k*24+round(rand(k+cap)*8),h=round(15+rand(k+cap)*48)
-   crag(x,floorY,10+floor(rand(k)*24),-h,shade,edge,k+cap)
-   crag(x,cap+round(6*sin(.078*x)+rand(k)*8),11+floor(rand(k+1)*14),h*.8,shade,edge,k+cap+7)
-  }
-  for(let j=0;j<26;j++){
-   const u=floor(rand(j*91+cap)*400)
-   r(u,floorY-rand(j)*5,3+rand(j+1)*18,1,'#94fff72f')
-  }
- }
- for(let x=0;x<400;x++){
-  const n=x*.077,h=round(13+abs(x-196)*.14+sin(n)*6+sin(n*3)*3+4*rand(x))
-  r(x,0,1,h,'#0d2639')
-  const d=round(abs(sin(n*1.32))**14*25+5*rand(x))
-  r(x,h-1,1,d,'#143849')
-  if(x%11===0)r(x,h+d,1,round(13*rand(x)), '#417368')
- }
- for(let j=0;j<5;j++){
-  const x=[144,172,199,211,227][j],w=[8,20,4,12,3][j]
-  for(let v=12;v<140;v++)r(x-(v-12)*.29,v,w+v*.05,1,v<90?'#ffedb824':'#ffdfc510')
- }
- for(const side of [0,1]){
-  p.save()
-  if(side){p.translate(400,0);p.scale(-1,1)}
-  for(let y=0;y<363;y++){
-   const k=y+side*60
-   const a=135+sin(k*.052)*17+sin(k*.129)*11+6*sin(floor(k/5))+.4*sin(k*4)
-   const b=a-16+8*sin(k*.17)
-   r(0,y,a,1,y<211?'#20495f':'#2a2550')
-   r(0,y,b,1,y<211?'#153347':'#1d1939')
-   if(y%16===0)r(b-14,y,25,1,'#436778')
-  }
-  p.restore()
- }
- for(const [x,y,end] of falls){
-  const sign=x<200?-1:1
-  // Every stream follows a shelf that runs back into its wall.
-  for(let j=0;j<105;j++){
-   const u=x+sign*(j-9),h=round(4+14*smooth(j/48)+4*rand(floor(j/4)))
-   r(u,y-2,1,h,'#183348')
-   r(u,y-3,1,2,'#549791')
-   r(u,y-1,1,1,'#2b6a76')
-  }
-  for(let i=0;i<5;i++)crag(x+sign*(15+i*11),y-3,10,-7-15*rand(i+x),'#193448','#316063',x+i)
-  for(let j=0;j<96;j++){
-   const u=x+sign*(j-18),h=round(3+21*smooth(j/41)+6*rand(floor(j/6)))
-   r(u,end+1,1,h,'#152d46')
-   r(u,end+1,1,2,'#4e8485')
-  }
-  r(x-1,y-3,8,3,'#91e8d9');r(x-5,y,17,end-y,'#53cac644')
-  r(x-2,y,10,end-y,'#338296');r(x,y,6,end-y,'#6cd6cd')
-  r(x,y,1,end-y,'#b6fff3');r(x+3,y,2,end-y,'#91f3df')
-  for(let i=0;i<20;i++)disk(x+floor(rand(i)*25)-10,end-3*rand(i*3),round(2+rand(i)*3),'#a3fff360')
-  for(let i=0;i<8;i++)r(x-18+rand(i+3)*26,end+rand(i)*4,6+rand(i)*19,1,'#9debeb')
- }
- // Overlapping natural shelves. No silhouettes of buildings above the fault.
- for(const [y,w] of [[141,86],[237,56],[336,29]]){
-  for(let x=0;x<400;x++){
-   const d=abs(x-199-20*sin(y))
-   if(d<w*.48)continue
-   const h=round(11+5*sin(x*.08)+4*rand(floor(x*.25)))
-   const l=round(abs(sin(.154*x))**22*25+rand(x)*4)
-   r(x,y-h,1,h+7+l,'#101c35')
-   r(x,y-h,1,1+rand(x)*3,y<200?'#36716c':'#39375e')
-   r(x,y+3,1,l,'#171c36')
-  }
- }
- for(let j=0;j<15;j++){
-  const x=round(78+rand(j+11)*230)
-  crag(x,236,6+rand(j)*12,-6-30*rand(j+13),'#132445','#315377',j)
- }
- // The first distant pinpricks of warm light are seen through fractured rock.
- for(let i=0;i<26;i++){
-  const x=round(rand(i+87)*183)+112,y=round(312+rand(i*5)*43)
-  if(abs(x-200)<27||rand(i)<.38)continue
-  disk(x,y,4,'#eda14b12');r(x,y,1,2,'#f6ac67')
- }
- for(let x=0;x<400;x++){
-  const h=round(7*sin(.067*x)+3*sin(.24*x)+rand(x)*3)
-  const tip=round(29*abs(sin(x*.163))**16+12*abs(sin(x*.37))**8)
-  r(x,353+h,1,29+tip,'#111127')
-  r(x,353+h,1,3,'#2c2337')
-  r(x,380+h,1,tip,'#201a32')
-  if(tip>10)r(x,379+h,1,tip-7,'#462749')
- }
- p.translate(0,cityOffset)
- // The royal vault is a deeply recessed cavern, framed by hanging towers.
- for(let x=0;x<400;x+=19){
-  let y=182+floor(23*rand(x))
-  r(x,170,5,y-164,'#161226')
-  r(x-2,y,9,2,'#301936');r(x+1,y+3,2,5,'#c66e42')
- }
- function aureole(x,y,size){
-  for(const [factor,c] of [[1,'#ee8842'],[.97,'#73324d'],[.87,'#ffb353'],[.8,'#ae4334'],[.67,'#f78b36']])disk(x,y,round(size*factor),c)
-  for(let i=0;i<32;i++){
-   const a=i*TAU/32
-   line(x+size*.44*cos(a),y+size*.44*sin(a),x+size*.78*cos(a),y+size*.78*sin(a),'#ffe191',2)
-   disk(x+size*.92*cos(a),y+size*.92*sin(a),1,'#ffdf87')
-  }
- }
- aureole(223,277,58)
- spires(0,400,288,48,'#333143','#eb995c')
- arch(-5,277,22,19,61,'#4d2346','#bb5e47','#ffc575')
- for(let i=0;i<15;i++){
-  const x=10+27*i,y=round(296+sin(i*1.7)*19)
-  rock(x-11,y,23,111,'#321834','#592341')
-  tower(x,y-1,6+i%4,2+i%3,'#151d2b','#465052','#ffc35c')
- }
- rock(161,315,124,104,'#221431','#36273a')
- tower(223,286,18,4,coal,'#936040','#ffca5f')
- tower(223,311,29,1,'#301634','#d76132','#ffe181')
- for(const s of [-1,1]){
-  tower(223+s*48,312,11,3,coal,'#a34738','#ffbc52')
-  r(223+s*46,314,5,54,'#923042')
-  r(225+s*46,314,1,46,'#f38742')
- }
- for(let i=0;i<390;i+=25){
-  const h=5+rand(i+3)*17
-  r(i,333-h,11,h,'#32162d')
-  roof(i+5,round(330-h),7,coal,'#843342')
-  r(i+3,334-h,2,4,'#ffd272');r(i+7,334-h,2,4,'#fc9347')
- }
- arch(-6,335,40,11,76,coal,'#a24139','#ffbb63')
- for(const x of [32,102,278,346]){
-  tower(x,345,11,3,'#170f26','#8e3c38','#ffc155')
-  rock(x-15,346,30,92,'#150f26','#39203f')
- }
- // Terraced foundries and vertical streams of lava.
- function lava(x,y,height,w){
-  for(let j=0;j<height;j++){
-   const a=x+round(1.5*sin(.04*j)+rand(j+x))
-   r(a-4,y+j,w+8,1,'#ae342f');r(a,y+j,w,1,'#ff752a')
-   r(a+1,y+j,2,1,'#ffde6a')
-   if(j%15<9)r(a+w-2,y+j,1,1,'#ffa745')
-  }
- }
- for(let y of [384,475,574]){
-  spires(0,400,y+23,44,'#431634','#ffad48')
-  for(let j=0;j<11;j++){
-   const x=round(38*j+sin(y)*16),base=round(y+17*sin(j*1.31+y))
-   rock(x-14,base,29,76,'#1e1028','#441832')
-   tower(x,base,8,j%3+1,coal,'#893537','#ffa638')
-   if(j%4===0)lava(x-9,base+1,74,5)
-  }
-  arch(-12,y+10,35,12,54,'#170f22','#823031','#ffce77')
- }
- for(const x of [134,261]){
-  lava(x,390,191,9)
-  roof(x+4,389,13,coal,'#9d4540')
- }
- arch(0,551,56,8,88,'#160f21','#a33924','#ffd78b')
- // A lower, older city beneath the furnaces. Buried gate and twin guardians.
- for(let i=0;i<21;i++){
-  const x=i*20
-  rock(x,607,19,62*rand(i)+5,'#100f23','#30152e')
-  line(x,611,x,669+rand(i)*26,coal,2)
-  disk(x+1,670+rand(i)*26,2,'#feab48')
- }
- spires(0,400,721,61,'#362955','#ffa95a')
- arch(0,703,22,19,80,'#331736','#9a4a51','#ffd564')
- aureole(162,727,51)
- for(let i=0;i<12;i++){
-  const x=i*36,y=round(767+sin(i)*18)
-  rock(x-19,y,38,108,'#21122e','#402141')
-  tower(x,y,11,4,coal,'#883943','#ffc961')
- }
- arch(0,760,46,9,100,'#25142f','#b44732','#f9c979')
- for(let i=0;i<400;i+=17)lava(i,844+round(sin(i)*9),115,3)
- for(const x of [89,163,239,311]){
-  rock(x-32,790,64,155,'#1a1127','#39132c')
-  tower(x,788,18,4,'#100e22','#be4736','#ffbf46')
- }
- disk(200,839,53,'#ff8537');disk(200,839,48,'#280f29');disk(200,839,45,'#ffda62')
- r(155,840,91,100,'#ffda62')
- // A ceremonial stair and the silhouette of a keep in the heart of the gate.
- disk(200,841,40,'#ee782d')
- disk(200,839,34,'#ffa937')
- r(160,842,81,65,'#ff9f38')
- for(const s of [-1,1]){
-  tower(200+s*29,852,6,3,'#89353a','#ba4436','#ffdf69')
-  r(193+s*29,853,15,44,'#6a293a')
- }
- tower(200,852,13,4,'#451836','#b54b31','#ffdc76')
- r(180,853,41,42,'#391532')
- for(let j=0;j<16;j++){
-  r(193-j,852+2*j,15+2*j,1,'#dc683a')
-  r(192-j,852+2*j,2,1,'#ffcf65')
-  r(207+j,852+2*j,2,1,'#ffcf65')
- }
- for(const side of [-1,1]){
-  const x=200+side*67
-  r(x-16,778,32,158,coal);r(x-11,778,2,158,'#cc6439')
-  tower(x,781,18,2,'#0c1021','#ce5139','#ffd742')
- }
- roof(200,774,86,coal,'#d45f39')
- arch(0,867,55,8,90,coal,'#af3d25','#ffc461')
- return tile
-}
-// Open galleries, carved gatekeepers and crossing bridges pass between the
-// player and the far city. Stone bands shade continuously from moss to basalt.
-// Cut a winding fissure into the middle layer. The walls themselves end
-// above the city, so its skyline is uncovered vertically, even mid-drop.
-function caveWalls(plane){
- const {p,rect:r,line,disk}=plane
- for(let side=0;side<2;side++){
-  p.save()
-  if(side){p.translate(360,0);p.scale(-1,1)}
-  function edge(y){
-   const z=y+side*141
-   const rough=sin(z*.028)*16+cos(z*.095)*9+sin(z*.252)*4+rand(floor(z/4))*7
-   const constrict=smooth((y-468)/130)
-   const opening=smooth((y-635)/113)
-   return round((88+constrict*45+rough+27*(1-smooth((y-90)/180))-31*smooth((y-120)/160)*(1-smooth((y-340)/100)))*(1-opening)+opening*10)
-  }
-  for(let y=0;y<753;y++){
-   const w=edge(y)
-   const cold=smooth((y-155)/215),ember=smooth((y-443)/212)
-   const c=tint(tint('#102e3d','#171938',cold),'#241329',ember)
-   const lip=tint(tint('#235363','#343365',cold),'#844039',ember)
-   const band=round(6+3*sin(y*.14)+rand(floor(y/8))*3)
-   r(0,y,w,1,c)
-   r(w-band,y,band,1,lip)
-   r(w-band+1,y,band*.59,1,c)
-   if(y%5===0)r(w-band,y,band,1,'#06091d6b')
-   r(0,y,w-25-9*cos(y*.056),1,'#090f22')
-   if(y%28===0)r(w-36,y,31,1,'#5d669145')
-  }
-  // Bands, hollows and rock teeth hanging below individual outcrops.
-  for(let i=0;i<8;i++){
-   const z=11+i*83+side*34,far=edge(z)+(i%3===0?22:9)
-   const accent=z<219?'#38767a':z<495?'#474473':'#81413e'
-   for(let x=8;x<far;x++){
-    const y=z+round(3*sin(x*.17)+2*rand(floor(x*.3)))
-    const d=round(7+abs(sin(x*.22))**12*21+4*rand(x+i))
-    r(x,y,1,d,'#0d1326');r(x,y,1,2,accent)
-    if(x%4===0)r(x,y+2,1,d*.8,'#1c203a')
-   }
-   if(z<204)for(let x=66;x<far;x+=16){
-    const l=round(11+rand(x+i)*39)
-    for(let k=0;k<l;k++){
-     const u=x+round(2*cos(k*.2))
-     r(u,z+k,1,1,'#215557')
-     if(k%9===0)r(u-1,z+k,3,3,'#3a8b75')
-    }
-   }
-   if(z>215&&z<440&&i%2===side)for(let j=0;j<4;j++){
-    const x=far-3-floor(rand(j+z)*30),h=floor(5+rand(j*7+z)*16)
-    for(let t=0;t<h;t++){
-     const w=round(2*t/h),u=round(x+.22*t*sin(j))
-     r(u-w,z-h+t,w*2+1,1,z<206?'#1c6c75':'#4141a1')
-     r(u,z-h+t,w+1,1,z<206?'#7cd9bb':'#8580ea')
-     if(t<4)r(u,z-h+t,1,1,'#abe9fe')
-    }
-   }
-  }
-  p.restore()
- }
- // One collapsed stair, then a broken pillar, a tattered imperial seal,
- // followed by a second monumental remnant at the very rim of the chasm.
- for(let j=0;j<15;j++){
-  if(j===7||j===8||j===12)continue
-  const x=68+6*j,y=460+j*4
-  r(x,y,9,6,'#111528');r(x,y,9,1,'#8b7f97');r(x+1,y+1,7,2,'#48405b')
-  if(j<7)r(x,y+5,6,20,'#0b1025')
- }
- for(const [x,y,h] of [[238,495,30],[260,495,48],[146,550,61],[217,612,85]]){
-  r(x-9,y-h,18,h,'#101025')
-  r(x+3,y-h,4,h-2,'#392439');r(x-7,y-h,2,h-2,'#554055')
-  for(let k=0;k<h;k+=11)r(x-9,y-h+k,18,1,'#0c0d1e')
-  for(const v of [y-h,y-7]){
-   r(x-13,v,26,7,'#211628');r(x-13,v,26,2,'#745148');r(x-10,v+4,21,1,'#ab6c4c')
-  }
-  const sign=x<180?-1:1
-  line(x,y-2,x+sign*83,y-2,'#302135',8)
-  line(x,y,x+sign*83,y,'#92553c',2)
-  line(x+2,y+4,x+sign*55,y+43,'#0d0c20',9)
-  if(h>55){
-   r(x-7,y-h+8,14,38,'#701e32')
-   for(let j=0;j<7;j++)r(x-7+j*2,y-h+45,2,rand(j)*10,'#701e32')
-   for(let j=-6;j<=6;j++){
-    const w=6-abs(j)
-    r(x-w,y-h+25+j,w*2+1,1,'#e69745')
-    if(w>2)r(x-w+2,y-h+25+j,w*2-3,1,'#8e283b')
-   }
-  }
- }
- for(const [x,y] of relicLamps){
-  r(x,y-25,1,24,'#1b1224')
-  disk(x,y,10,'#ff80301c');disk(x,y,6,'#ff80303a')
-  r(x-3,y-4,7,9,'#421c28');r(x-2,y-3,5,7,'#e36c2f');r(x-1,y-2,3,5,'#ffe388')
-  r(x,y+5,1,6,'#d25029')
- }
-}
-
-const bridges=[[990,116],[1138,78],[1350,90],[1480,65],[1668,114],[1810,72]]
-function galleries(){
- const plane=fieldCanvas(360,1930)
- const {tile,p,rect:r,disk,line,arch,roof,tower}=plane
- caveWalls(plane)
- for(let side=0;side<2;side++){
-  p.save()
-  if(side){p.translate(360,0);p.scale(-1,1)}
-  for(let y=668;y<1930;y++){
-   const z=y+side*88
-   const w=round((37+21*cos(z*.014)+10*sin(z*.053)+4*rand(z)+4*sin(z*.17))*smooth((y-668)/130))
-   const heat=smooth((y-176)/260)
-   const edge=tint('#32616a','#743449',heat)
-   r(0,y,w,1,'#080d1d')
-   r(w-12,y,10,1,tint('#132441','#32172c',heat))
-   r(w-3,y,3,1,edge)
-   if(y%7===0)r(w-19,y,17,1,'#0a1326')
-  }
-  for(let j=8;j<19;j+=2){
-   const y=96+j*95+side*20,x=56+floor(rand(j+side*37)*43)
-   const trim='#8d433b'
-   const light='#ffbd58'
-   r(0,y,x,13,coal);r(0,y,x+2,2,trim)
-   line(x-42,y+47,x-8,y+8,coal,6)
-   line(x-42,y+46,x-8,y+7,trim)
-   if(j%3===0){
-    tower(x-18,y-1,10,2,coal,trim,'#ffb856')
-   }else{
-    for(let k=0;k<4;k++){
-     const u=round(x-37*rand(j*67+k)),h=round(7+23*rand(k*42+j))
-     for(let a=0;a<h;a++){
-      let w=round(3*a/h)
-      r(u-w,y-h+a,w*2+1,1,trim);r(u,y-h+a,w+1,1,light)
-     }
-    }
-   }
-   for(let k=0;k<8;k++)r(x-k*4,y+13,1,rand(j*38+k)*26,coal)
-  }
-  p.restore()
- }
- function guardian(x,y,light){
-  p.save();p.translate(x,y)
-  for(let side of [-1,1]){
-   p.save();p.scale(side,1)
-   r(0,0,22,62,coal);r(21,6,5,52,'#321e36')
-   r(4,33,9,30,'#422238');r(12,42,6,19,'#692e37')
-   line(6,35,28,15,coal,7)
-   for(let j=0;j<13;j++)r(22-j,-j,j+1,20,coal)
-   line(10,-10,20,2,'#9c4640',2)
-   r(2,6,19,5,'#6c3641');r(0,4,16,2,'#43243c')
-   line(4,16,18,12,'#8a3942',5);line(6,16,17,13,light,2)
-   line(5,21,20,25,'#44243e',3)
-   r(5,28,3,6,light);r(3,46,2,15,'#a5473c')
-   p.restore()
-  }
-  r(-3,21,7,3,'#c75736');r(-26,60,52,5,coal)
-  r(-29,64,58,2,'#c67338')
-  p.restore()
- }
- for(const [y,gap] of bridges){
-  const accent='#943c38'
-  const lamp='#ffb755'
-  const n=Math.ceil(180/gap)
-  arch(180-(n+.5)*gap,y,gap,n*2+1,round(gap*.68),coal,accent,lamp)
-  // Chamfered keystones anchor the hanging piers to the arch ribs.
-  for(let j=-n;j<=n;j++){
-   const mid=180+(j+.5)*gap,base=y+round(gap*.68)
-   const half=round(gap*.095)
-   r(mid-half-2,base-3,2*half+4,3,accent)
-   for(let k=0;k<half;k++)r(mid-half+k,base+k,(half-k)*2,1,coal)
-   r(mid-1,base+half-1,2,3,lamp)
-  }
-  for(let s of [-1,1]){
-   const x=180+s*gap/2
-   if(gap>100)guardian(x,y-66,lamp)
-   else{
-    r(x-3,y-26,7,25,coal);r(x-2,y-25,5,7,lamp)
-    roof(x,y-29,8,coal,accent)
-   }
-   r(x-5,y+7,11,38,'#671e32');r(x-4,y+7,1,38,'#d56a39')
-   disk(x,y+21,3,lamp)
-   r(x-1,y+17,3,9,lamp)
-   for(let j=0;j<6;j++)r(x-5+j*2,y+45,2,round(rand(x+j)*7),'#671e32')
-  }
- }
- // The outer ring is abandoned. Shattered arcades, snapped columns
- // and hanging roots frame the gold inner sanctum.
- function brokenColumn(x,y,h,w,lean){
-  p.save()
-  p.translate(x,y)
-  for(let j=0;j<h;j++){
-   const u=round(lean*j/h),dark='#0e1423'
-   for(let k=-w;k<=w;k++){
-    const cut=round(4*rand(k+x)+3*sin(k*.7+x)+k*.39)
-    if(j>h-6-cut)continue
-    const c=k===-w?'#716143':k===w?'#193039':k%5===0?'#324446':dark
-    r(k+u,-j,1,1,j>h-10-cut?'#46604b':c)
-   }
-   if(j%14===0)r(u-w,-j,2*w,2,'#101325')
-  }
-  r(-w-4,-6,2*w+8,7,'#151323');r(-w-4,-6,2*w+8,2,'#79634c')
-  r(-w-6,0,2*w+12,4,'#19172b')
-  p.restore()
- }
- for(const [x,y,h,w,lean] of [[89,801,100,11,-19],[263,799,65,8,11],[309,835,135,13,28],[54,887,115,16,0],[146,940,57,9,-8],[240,1126,84,12,10],[122,1353,66,12,-17],[275,1444,110,12,3],[139,1670,84,11,-13]])brokenColumn(x,y,h,w,lean)
- for(const [y,gap] of bridges){
-  const crack=round(180+sin(y)*gap*.19)
-  for(let v=-6;v<31;v++){
-   const i=round(crack+4*sin(.45*v)-.45*v),w=round(12+5*rand(v+y)+.51*v)
-   p.clearRect(i-w,y+v,2*w,1)
-   r(i-w-2,y+v,2,1,'#604735')
-  }
-  for(let j=0;j<27;j++){
-   const u=round(360*rand(y+j))
-   if(abs(u-crack)<23)continue
-   const height=round(2+rand(u)*7)
-   r(u,y-height,3+rand(u+3)*6,height,'#16302e')
-   r(u,y-height,4,2,'#597249')
-   if(j%3)continue
-   const len=round(9+rand(j+28)*48)
-   for(let k=0;k<len;k++){
-    const xx=u+round(2*sin(k*.21+j))
-    r(xx,y+k,1,1,'#163334')
-    if(k%5===0)r(xx-1,y+k,3,2,k%2?'#285343':'#426447')
-   }
-  }
- }
-
- // Suspended iron chains at the mouths of successive shafts.
- for(let k=0;k<3;k++){
-  const start=962+k*380
-  for(let x=0;x<360;x+=2){
-   const y=round(start+34*sin(PI*x/360))
-   r(x,y,3,2,'#0d1020')
-   if(x%6===0)r(x,y,2,1,'#a3523b')
-   if(x%90===0){
-    r(x,y,1,8,coal);r(x-2,y+8,5,8,coal)
-    r(x-1,y+9,3,5,'#fd943d');r(x,y+9,1,4,cream)
-   }
-  }
- }
- return tile
-}
-function screenLayer(index,render,center,width){
- const tile=strata[index]??=render()
- const scale=960/width
- // Round only the final screen displacement, never the map position.
- ctx.drawImage(tile,round(480-tile.width*scale/2),round(210-center*scale),round(tile.width*scale),round(tile.height*scale))
-}
-function caveRim(t,m,entry,velocity){
- const view=viewAt(m),scroll=2.42*m+(entry-1)*700
- const heat=smooth((m-820)/700)
- const torch=tint(tint('#a28f67','#51d6d7',smooth(m/460)),'#ff9d3c',heat)
- const edge=tint(tint('#443637','#343461',smooth(m/450)),'#5d2938',heat)
- const narrow=clamp(1-(stage.clientWidth||960)/canvas.getBoundingClientRect().width)
- // The viewport edges stay occupied even on a tall phone.
- const extra=narrow*480, aperture=1-narrow*.84
- for(let side=0;side<2;side++){
-  ctx.save()
-  if(side){ctx.translate(960,0);ctx.scale(-1,1)}
-  const shift=scroll+side*167
-  const l=floor(shift/32)
-  for(let k=-4;k<19;k++){
-   const row=l+k,seed=row+211*side
-   const y=k*32-(shift-l*32)
-   const w=round(extra+aperture*(40+55*(1-view)+50*(1-smooth(m/530))+19*sin(seed*.39)+20*rand(seed)))
-   rift(w,y,seed)
-   function rift(w,y,seed){
-    const wallDepth=(row*32-side*167+218)/2.42
-    if(wallDepth<1130){
-     // Jagged basalt in the upper cave. Survey marks are cut into the rock.
-     for(let j=0;j<32;j+=4){
-      const z=row*32+j+side*250
-      const u=w+round(aperture*(22+19*sin(z*.024)+7*cos(z*.081)+5*rand(z)))
-      box(0,y+j,u,5,'#070b19')
-      box(u-13,y+j,14,5,'#101529')
-      box(u-4,y+j,5,4,edge)
-      if(j===0)box(u-21,y,21,2,edge)
-     }
-     if(wallDepth>350&&seed%15===0){
-      for(let j=0;j<3;j++){
-       const h=9+rand(j+seed)*22
-       for(let v=0;v<h;v+=3){
-        const x=w+9+6*j+round((h-v)*j*.34)
-        box(x,y-h+v,3+v*.26,3,edge)
-        box(x,y-h+v,2,3,torch)
-       }
-      }
-     }
-     if(wallDepth<1040||seed%12!==0)return
-    }
-    box(0,y,w,33,'#090c1c')
-    box(w-16,y,16,32,'#141329');box(w-5,y,6,31,edge)
-    box(w-34,y,36,4,'#211c31')
-    if(seed%3===0)box(w-4,y+3,3,8,torch)
-    if(seed%13===0){
-     const end=w+round(39*aperture)
-     link(w-27,y+61,end-13,y+9,8,coal)
-     box(w-40,y,end-w+50,12,coal)
-     box(w-40,y,end-w+50,3,edge)
-     box(end,y+8,2,31,coal)
-     lantern(end,y+44,t+side,.88-.31*view)
-    }
-   }
-  }
-  const cable=round(extra+aperture*(92+66*(1-view)))
-  for(let j=-1;j<35;j++){
-   const y=j*17-((shift%17+17)%17)
-   if(y+scroll<2520)continue
-   box(cable-4,y,10,14,'#070a16');box(cable-2,y+2,6,10,edge)
-   box(cable-1,y+3,4,8,coal);box(cable,y+9,3,11,'#050814');box(cable+2,y+9,1,7,'#995244')
-  }
-  // Survey marks are fixed to the wall at 200 metre intervals.
-  const first=max(1,Math.floor((scroll-246)/242))
-  for(let mark=first;mark<=first+4;mark++){
-   const y=round(218+mark*242-scroll)
-   if(y< -20||y>570||mark>40||mark%2||side!==mark/2%2)continue
-   const x=cable+(side?4:-4)
-   ctx.save();ctx.translate(x,y)
-   if(side)ctx.scale(-1,1)
-   if(mark<10){
-    box(-29,-9,59,19,'#05091989')
-    box(-33,0,7,2,'#638384')
-   }else{
-   box(-37,-12,74,24,'#100e1f');box(-37,-12,74,2,'#947048');box(-37,10,74,2,'#947048')
-   }
-   ctx.textAlign='center';ctx.font='bold 14px monospace';ctx.fillStyle=mark<10?'#8fb7ba':'#fed696'
-   ctx.fillText(mark*100+'m',0,5);ctx.restore()
-  }
-  ctx.restore()
- }
- // Slow ash, close falling debris and shafts of dust, in the same coordinate system.
- for(let i=0;i<26;i++){
-  const x=rand(i)*995+sin(t*.75+i)*9
-  const speed=.15+rand(i+7)*.89
-  const y=575-(((t*(7+i%12)+rand(i+4)*612+scroll*speed)%612+612)%612)
-  ctx.globalAlpha=.4+.2*sin(t+i)
-  if(i%11===0)glow(x,y,11,torch+'66')
-  box(x,y,i%2?2:3,2+speed*velocity*15,torch)
- }
- ctx.globalAlpha=1
-}
-const streams=[...falls.map(([x,y,end])=>[y,end,[x]]),[cityOffset+390,cityOffset+581,[134,261]]]
-function dungeon(t,m,velocity,entry){
- const view=viewAt(m),heat=smooth((m-1260)/490)
- const far=farY(m)-(1-entry)*13
- const narrow=clamp((1-(stage.clientWidth||960)/canvas.getBoundingClientRect().width)*1.6)
- const expand=narrow*smooth((m-1250)/460)*(1-smooth((m-2200)/580))
- const width=(249+147*view)*(1+.29*expand)
- ctx.save()
- ctx.save();ctx.translate(-round(23*expand*960/width),0)
- screenLayer(0,imperialDepths,far,width)
- // Windows flicker at fixed positions in the distant city.
- const mag=960/width
- for(let i=0;i<29;i++){
-  const x=480+(rand(i)*376-188)*mag
-  const y=210+(cityOffset+239+rand(i+71)*623-far)*mag
-  if(y<0||y>580)continue
-  ctx.globalAlpha=.35+.18*sin(t*1.2+i*2)
-  glow(x,y,14,'#ff8b4066');box(x,y,3,3,'#ffc267')
- }
- ctx.globalAlpha=1
- // Rushing water and molten streams are fixed to the distant masonry.
- for(const [start,end,cols] of streams){
-  const lava=start>300
-  if(start>far+340/mag||end<far-220/mag)continue
-  for(const u of cols){
-   const x=480+(u-200)*mag
-   for(let i=0;i<6;i++){
-    const j=(rand(i+u)*200+t*(lava?10:20))%(end-start)
-    const y=210+(start+j-far)*mag
-    if(y< -30||y>555)continue
-    const q=x+mag*(1+4*rand(i+u+3)+(lava?1.6+1.5*sin(.04*j):0))
-    if(lava&&i%4===0)glow(q,y,72+12*sin(t*2+i),'#ff622038')
-    box(q,y,2,min((end-start-j)*mag,3+rand(i)*23),lava?'#fff298a1':'#c7fff07c')
-   }
-  }
- }
- // Only the distant sun gate catches the light, never the rock in front.
- if(heat>0&&m<2420){
-  ctx.globalAlpha=heat*(1-smooth((m-1920)/500))
-  glow(480+23*mag,210+(cityOffset+277-far)*mag,380+12*sin(t*1.1),'#ffab4040')
-  ctx.globalAlpha=1
- }
- ctx.restore()
- // Aerial perspective keeps the far architecture behind the foreground.
- const haze=smooth((m-950)/560)
- box(0,0,960,540,tint('#102034','#12172e',haze)+round(43+73*haze).toString(16))
- const mid=82+.403*m-60*(1-entry)
- const galleryWidth=(256+101*view)*(1+.12*narrow)
- screenLayer(1,galleries,mid,galleryWidth)
- for(const [xx,yy] of relicLamps){
-  const scale=960/galleryWidth,y=210+(yy-mid)*scale
-  if(y>-70&&y<610)glow(480+(xx-180)*scale,y,55+8*sin(t*2+xx),'#ff97274c')
- }
- // An arch eclipses the city light overhead as the camera passes below it.
- for(const [y] of bridges){
-  const shade=1-smooth(abs(mid-y-13)/40)
-  if(shade>0){
-   ctx.globalAlpha=shade*.36
-   box(0,0,960,540,'#050819')
-   ctx.globalAlpha=1
-  }
- }
- caveRim(t,m,entry,velocity)
- wildlife(t,m)
- ctx.restore()
+ return {tile,p,rect,disk,line}
 }
 
 // Small sprites are drawn on their own integer grids. No smoothing at any zoom.
@@ -1513,11 +849,611 @@ function tiger(x,y,t,size,angle,pose,speed=0,slump=0,fear=0){
  }
 }
 
-// The creatures share the camera's metre coordinate, including during fast drops.
-const sightings=[[335,'bat'],[925,'spider'],[1430,'scorpion'],[1960,'serpent'],[2675,'scorpion'],[3220,'serpent'],[3800,'bat']]
-const frightAt=m=>smooth((m-650)/148)*(1-smooth((m-1040)/165))
+// A game-scale cutaway. All planes and discoveries use the same depth in metres.
+// The far strata, fossil beds and rocky foreground travel at different speeds.
+const farY=m=>120+m*.212, bedY=m=>160+m*.43
+const section=spriteGrid(384,216,192,0)
+const {p:rock,r:band,d:orb,poly:facet,stroke:vein}=section
+const stoneKeys=[
+ [-200,'#201922','#583132','#b17046','#ffe69d'],
+ [120,'#271b29','#613836','#ae6945','#ffc277'],
+ [320,'#101b2f','#26415a','#377e88','#83f9ed'],
+ [550,'#0e1c33','#25435e','#448095','#9de9e7'],
+ [740,'#211929','#71423a','#b26b4b','#ffe2a1'],
+ [1110,'#251e30','#613d3b','#9e6051','#ffdb9b'],
+ [1350,'#13132b','#313450','#38608b','#5de8fc'],
+ [1700,'#14122b','#352850','#6c438b','#d597ff'],
+ [1940,'#10132d','#29224b','#504189','#e795ff'],
+ [2110,'#091728','#173b49','#277272','#67fcbd'],
+ [2280,'#191729','#353140','#59636a','#afdbde'],
+ [2420,'#231326','#523040','#b14c40','#ff9751'],
+ [2740,'#200f22','#5b1c31','#b73925','#ff9b35'],
+ [3050,'#150f20','#3c1a29','#95332c','#ff8431'],
+ [3260,'#190e20','#4f1722','#cb411f','#ffb22e'],
+ [4000,'#1d1123','#581422','#e14b17','#ffdb52']
+]
+const strataCache=new Map()
+function palette(m){
+ const n=clamp(round(m/10)*10,-200,4000)
+ if(strataCache.has(n))return strataCache.get(n)
+ const i=max(1,stoneKeys.findIndex(k=>k[0]>=n))
+ const a=stoneKeys[i-1],b=stoneKeys[i],u=smooth((n-a[0])/(b[0]-a[0]))
+ const colors=a.slice(1).map((c,j)=>tint(c,b[j+1],u))
+ strataCache.set(n,colors)
+ return colors
+}
+function aura(x,y,r,c){
+ const g=rock.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,c);g.addColorStop(1,c.slice(0,7)+'00')
+ band(x-r,y-r,r*2,r*2,g)
+}
+function shine(x,y,a,c){
+ if(a<.4)return
+ const w=round(a)
+ band(x-w,y,2*w+1,1,c);band(x,y-w-1,1,2*w+3,c)
+ if(w>2)band(x-1,y-1,3,3,c)
+}
+// Each bed shares a gently folded upper surface with its neighbour. Tapered
+// seams, broken bedding and small inclusions are drawn just once per plane.
+function sediment(side){
+ const back=side===0,W=back?384:192,H=back?1190:2080
+ const {tile,p,rect:r,line,disk}=fieldCanvas(W,H)
+ let y=-38,i=side*143
+ while(y<H+40){
+  const m=back?(y-120)/.212:(y-160)/.43
+  const [deep,mid,edge]=palette(m)
+  const thick=round((back?11:15)+rand(i+17)*(back?21:19))
+  const fill=tint(deep,mid,back ? .24+.31*rand(i+2):.55+.39*rand(i+2))
+  const top=tint(fill,edge,back ? .14:.52)
+  const lipColor=tint(mid,deep,.37)
+  const shadow=tint(deep,mid,back ? .09:.34)
+  const tilt=.095*sin(y*.015+side)+.06*sin(i)
+  function plane(x){
+   return round(y+tilt*(x-W*.5)+6*sin(x*.027+y*.013+2*side)+2*sin(x*.081+i*.13)+rand(floor(x/6)+i))
+  }
+  // Width measured from the outer edge, not from the rope.
+  const limit=back?W:round(101-22*viewAt(max(m,0))+10*sin(y*.041+side)+9*cos(y*.011)+rand(i+35)*14)
+  for(let x=0;x<limit;x++){
+   const h=plane(x),lip=max(0,9-(limit-x))
+   r(x,h+lip,1,thick+38,shadow)
+   r(x,h+lip,1,thick+10,fill)
+   r(x,h+lip+1,1,1+round(1.2+.9*cos(x*.08+i)),top)
+   if(!back){
+    if(lip>0)r(x,h+lip+2,1,thick+7,lipColor)
+    if(lip>=6)r(x,h+lip,1,thick+5,deep)
+    if(sin(x*.06+i)>.1)r(x,h+6+lip,1,1,shadow)
+   }
+   if(i%3===1||i%5===2)r(x,h+thick*.68+lip,1,2,shadow)
+  }
+  for(let j=0;j<(back?9:5);j++){
+   const x=round(rand(i*111+j)*(limit-9)),v=plane(x)+5+round(rand(i+24*j)*thick*.65)
+   const w=1+round(rand(x+31*i)*5)
+   if(w<4)disk(x,v,w,shadow,1)
+   else r(x,v,w,1,top)
+  }
+  if(!back){
+   const x=round(12+rand(i+26)*(limit-28)),v=plane(x)
+   line(x,v,x+4,v+6,shadow);line(x+4,v+6,x+1,v+10,shadow)
+   if(i%2===0)line(x+1,v+10,x+7,v+thick,shadow)
+  }
+  y+=thick;i++
+ }
+ if(!back){
+  // A continuous cut edge keeps beds from leaving a dangling rectangular end.
+  for(let j=0;j<H;j++){
+   const m=(j-160)/.43,[deep,mid,edge]=palette(m)
+   const x=round(101-22*viewAt(max(0,m))+10*sin(j*.041+side)+9*cos(j*.011)+5*sin(j*.14+side)+2*rand(j))
+   p.clearRect(x,j,W-x,1)
+   r(x-6,j,6,1,deep);r(x-6,j,2,1,tint(mid,deep,.5))
+   r(x-1,j,2,1,tint(mid,edge,.34))
+  }
+ }
+ return tile
+}
+let backFace,westFace,eastFace
+function prepareStrata(){
+ backFace??=sediment(0)
+ westFace??=sediment(-1)
+ eastFace??=sediment(1)
+}
+function sectionBase(half,m,entry){
+ const dz=round((1-entry)*230)
+ prepareStrata()
+ const y=round(86-farY(m)+dz*.42)
+ rock.drawImage(backFace,-192,y)
+ const [deep,,edge]=palette(m)
+ // Cool skylight at the shaft mouth, changing to underwater blue, then fire.
+ band(-192,0,384,216,deep+'66')
+ aura(0,96,half*.98+34,edge+'59')
+ if(m<300){
+  rock.save();rock.globalAlpha=1-smooth(m/300)
+  for(let i=0;i<3;i++){
+   const x=half*(i*.21-.15)
+   facet([x-4,0,x+8,0,x-28,176,x-64,176],'#ffe19712')
+  }
+  aura(0,-20,181,'#ffdf885e')
+  rock.restore()
+ }
+}
+// A narrow shelf close to the camera moves faster than the embedded finds.
+function foreground(t,m,half,velocity,entry){
+ const z=round(.87*m-(1-entry)*290)
+ const [base,mid,edge,light]=palette(m)
+ const heat=smooth((m-2220)/380)
+ for(const s of [-1,1]){
+  rock.save()
+  rock.translate(-s*half,0);rock.scale(s,1)
+  for(let y=0;y<216;y++){
+   const v=y+z+278*s,q=floor(v/29)
+   const edgeX=max(1,round(half*(.15-.055*viewAt(m)+.035*sin(v*.062)+.03*rand(q))+
+    3*sin(v*.19)+1.5*rand(floor(v/3))))
+   band(0,y,edgeX,1,'#090a17')
+   band(edgeX-5,y,5,1,base);band(edgeX-1,y,1,1,mid)
+   if(v%29===0)band(0,y,edgeX,1,base)
+   if(heat>.2&&cos(v*.037)>.67)band(edgeX,y,1,1,edge)
+  }
+  rock.restore()
+ }
+ for(let i=0;i<15+round(heat*9);i++){
+  const x=(rand(i+46)*2-1)*half+sin(i+t*.7)*4
+  const v=t*(3+rand(i)*9)*(1+heat*.7)+rand(i+17)*250+z*(.42+rand(i+9)*.71)
+  const y=228-((v%250+250)%250)
+  rock.globalAlpha=.34+.18*sin(i+t)+heat*.25
+  band(x,y,1,1+velocity*5,light)
+ }
+ rock.globalAlpha=1
+}
+// Draw the individual finds in small local grids. Bake the solid portions,
+// then overlay only the flowing water, glints and hot seams in real time.
+const collection=new Map()
+function specimen(key,paint,x,y,size,angle=0,face=1){
+ if(!collection.has(key)){
+  const grid=spriteGrid(176,148,88,74)
+  paint(grid);collection.set(key,grid.tile)
+ }
+ rock.save()
+ rock.translate(round(x),round(y));rock.rotate(angle);rock.scale(face*size,size)
+ rock.drawImage(collection.get(key),-88,-74)
+ rock.restore()
+}
+function scrap(g,kind){
+ const {p,d,r,poly,stroke}=g
+ const black='#25192a',rust='#b95533',iron='#546471',shine='#bbbfab',patina='#307269'
+ if(kind==='wheel'){
+  for(let i=0;i<12;i++){
+   p.save();p.rotate(i*PI/6);r(-3,-30,6,9,black);r(-2,-29,4,6,rust);p.restore()
+  }
+  d(0,0,25,black);d(0,-1,23,'#94442b');d(0,-2,22,'#d6894d');d(0,0,20,'#8c402b');d(0,0,17,black);d(0,0,15,'#502c2e')
+  for(let i=0;i<6;i++){
+   p.save();p.rotate(i*PI/3);r(-3,-19,6,19,rust);r(-2,-19,1,15,'#da8649');p.restore()
+  }
+  d(0,0,9,black);d(0,-1,8,'#da8649');d(0,0,7,rust);d(0,0,4,black)
+  r(-17,-17,5,1,'#f0c27d');r(8,-19,4,2,patina)
+ }else if(kind==='bottle'){
+  poly([-4,-20,5,-20,5,-8,11,-2,11,18,8,21,-9,21,-11,17,-11,-2,-4,-9],black)
+  poly([-2,-18,3,-18,3,-7,9,-1,9,17,7,19,-7,19,-9,17,-9,-1,-2,-7],patina)
+  r(-5,-20,11,4,black);r(-4,-19,9,2,'#7dd1b2');r(4,-2,3,19,'#235457')
+  r(-7,3,15,10,'#bd995b');r(-4,6,9,3,'#85533f');r(-7,-1,2,5,'#a4ddbb');r(-2,-15,1,7,'#92dfbf')
+  r(-6,14,2,3,'#54a38f');r(-3,-23,7,4,'#9f6943')
+ }else{
+  stroke([-14,-6,-10,-20,-4,-25,5,-25,12,-18,14,-7],4,black)
+  stroke([-13,-7,-9,-19,-4,-24,5,-24,11,-17,13,-7],1,shine)
+  poly([-19,-10,19,-10,14,19,-13,19],black)
+  poly([-17,-8,17,-8,12,17,-11,17],iron)
+  poly([-13,-7,-7,-7,-5,17,-10,17],shine)
+  r(-18,-9,36,4,black);r(-17,-8,34,2,shine)
+  r(-12,13,24,2,'#3f3541');r(9,-5,5,7,rust);r(7,-4,3,9,rust)
+  d(-12,-5,2,black);r(-5,7,5,3,rust)
+ }
+}
+function roots(x,y,dir){
+ rock.save();rock.translate(x,y);rock.scale(dir,1)
+ const bark='#301d28'
+ for(const path of [[0,-9,10,12,8,29,16,41,15,62,21,70],[9,21,20,27,27,39,36,42],[13,38,5,46,4,58,-4,72],[15,57,26,60,30,68],[24,33,24,44,28,49]]){
+  vein(path,path.length>10?4:2,bark);vein(path,1,'#825037')
+ }
+ rock.restore()
+}
+const fossil=['#392336','#915842','#c88e5c','#f0c587','#ffe6ad']
+function ammonite({d,r,stroke}){
+ const [ink,ochre,clay,bone,ivory]=fossil
+ // Logarithmic spiral with chamber walls following the curvature of the shell.
+ const turn=a=>{const f=Math.exp(.155*(a-PI*4)),v=a+.85;return [round(27*f*cos(v)),round(27*f*sin(v)),f]}
+ d(0,1,35,ink,34);d(0,0,33,ochre,32);d(0,0,31,clay,30)
+ for(let j=0;j<3;j++){
+  for(let i=0;i<=248;i++){
+   const [x,y,f]=turn(PI*4*i/248)
+   d(x,y,max(1,round([15,13,11][j]*f)),[ink,bone,clay][j])
+  }
+ }
+ for(let a=1.3;a<4*PI-.1;a+=.249){
+  const [x,y,f]=turn(a),c=cos(a+.85),s=sin(a+.85)
+  const A=x+11*f*c,B=y+11*f*s,C=x-10*f*c,D=y-10*f*s
+  stroke([A,B,x+3*f*s,y-3*f*c,C,D],max(1,round(3*f)),ochre)
+  stroke([A-2*f*s,B+2*f*c,x+f*s,y-f*c,C,D],max(1,round(2*f)),bone)
+  if(f>.48)r(A-1,B-1,2,2,ivory)
+ }
+ const [x,y]=turn(4*PI)
+ d(x,y,11,bone,13);d(x+1,y,9,ochre,11);d(x+2,y+1,7,ink,9)
+}
+function fish({d,r,poly,stroke}){
+ const [ink,ochre,clay,bone,ivory]=fossil
+ for(let layer=0;layer<2;layer++){
+  const color=layer?bone:ink,w=layer?2:5
+  for(let j=0;j<12;j++){
+   const x=-26+6*j,y=round(4*sin(j*.4))
+   const h=round(7+14*sin(.8+j*.32)-j*.26)
+   if(h>2)for(const s of [-1,1])stroke([x,y,x+5,y+s*h*.57,x+11,y+s*h],w,color)
+   d(x,y,w+1,color,layer?3:5)
+  }
+  stroke([-32,0,-9,4,11,3,44,-4],w+2,color)
+  for(let j=0;j<=4;j++)stroke([41,-4,53,-4+(j-2)*6,64,-4+(j-2)*10],w,color)
+ }
+ poly([-62,1,-47,-13,-39,-16,-29,-14,-24,-6,-29,11,-42,15,-57,8],ink)
+ poly([-58,0,-45,-12,-38,-14,-31,-12,-27,-6,-31,9,-42,12,-54,7,-39,6],bone)
+ d(-40,-5,5,ochre);d(-40,-5,4,ink);r(-46,-10,6,1,ivory)
+ stroke([-29,-11,-33,0,-31,7],2,clay)
+ for(let j=0;j<10;j++)r(-24+j*6,round(4*sin(j*.4))-2,1,4,ochre)
+}
+function skull({d,r,poly,stroke}){
+ // A broad brow, two fenestrae, nasal opening and separate hinged lower jaw.
+ const [ink,ochre,clay,bone,ivory]=fossil
+ const upper=[-62,-6,-52,-18,-37,-21,-14,-31,2,-33,10,-40,27,-42,34,-38,43,-38,52,-27,57,-14,53,3,43,9,41,19,30,22,22,11,11,6,-10,6,-24,10,-56,10,-64,6]
+ const lower=[-53,26,-34,26,-4,23,13,17,20,9,35,14,33,26,26,35,8,37,-3,34,-41,35,-53,31]
+ const outline=pts=>stroke([...pts,pts[0],pts[1]],5,ink)
+ outline(lower);poly(lower,clay)
+ poly([-52,27,-22,27,0,23,18,15,28,17,15,26,-30,31,-50,30],bone)
+ stroke([-43,32,-13,31,-5,30],2,ochre)
+ outline(upper);poly(upper,bone)
+ poly([-61,0,-50,-16,-34,-19,-12,-29,-4,-28,-18,-23,-34,-15,-48,-13],ivory)
+ poly([3,-32,12,-39,26,-40,36,-35,17,-35],ivory)
+ poly([-62,2,-32,5,-23,1,-8,2,7,-3,15,-18,23,-28,29,-29,20,-14,16,-1,34,9,48,-3,54,-16,53,3,42,8,40,18,31,21,20,10,9,5,-12,5,-26,9,-54,9],clay)
+ for(const hole of [
+ [-56,-4,-51,-11,-42,-12,-39,-8,-46,-4],
+ [-35,-3,-30,-12,-13,-22,-5,-23,-6,-13,-13,-4,-23,0],
+ [0,-17,6,-27,16,-31,21,-26,16,-16,11,-5,4,-5],
+ [26,-23,35,-32,43,-29,49,-19,45,-8,35,0,30,-7]]){
+  stroke([...hole,hole[0],hole[1]],4,ochre);poly(hole,ink)
+ }
+ stroke([26,-41,24,-36,27,-32,25,-23],1,ochre)
+ stroke([-32,-19,-28,-17,-30,-12],1,ochre)
+ stroke([51,-19,48,-15,50,-9],2,ivory)
+ for(let j=0;j<11;j++){
+  const x=-56+6*j,y=j<6?9:j===6?7:5
+  const h=[7,10,8,5,8,10,8,6,4,6,5][j]
+  poly([x-1,y,x+6,y,x+5,y+h+2,x+2,y+h+1],ink)
+  poly([x,y-1,x+5,y-1,x+4,y+h,x+2,y+h-2],ivory)
+  if(j>0){
+   const v=27-max(0,j-4)
+   poly([x,v,x+2,v-5-(j%2)*2,x+5,v],bone)
+  }
+ }
+ d(32,16,5,ochre,4);d(32,15,3,clay,3)
+ for(let i=0;i<6;i++)r(-55+6*i,3+round(sin(i)),2,1,ochre)
+ for(let i=0;i<3;i++){
+  const x=62+10*i,y=-9+4*i
+  stroke([x,y,x+4,y-16,x+7,y-19],5,ink)
+  stroke([x,y,x+4,y-16,x+7,y-19],3,clay)
+  d(x,y,7,ink,9);d(x,y-1,5,bone,7);d(x-1,y,3,ochre,4)
+ }
+}
+function fern({stroke,poly}){
+ const [ink,ochre,clay,bone]=fossil
+ stroke([-4,38,2,5,-1,-22,-7,-40],4,ink)
+ stroke([-4,38,2,5,-1,-22,-7,-40],2,clay)
+ for(let j=0;j<9;j++)for(let s of [-1,1]){
+  const y=24-j*7,x=round(2-((y-4)/15)**2),w=s*(7+17*sin(.5+j*.33))
+  poly([x,y,x+w*.4,y-8,x+w,y-14,x+w*.68,y-6,x+w*.25,y-1],j%3===0?clay:bone)
+  stroke([x,y,x+w*.67,y-8],1,ochre)
+ }
+}
+// Crystal clusters have separate shaded facets, caps and internal reflections.
+const jewels=[
+ ['#11233c','#1c4f93','#207dc1','#43d7f3','#abfbff','#f5fff9'],
+ ['#241735','#482581','#7f45cd','#bb78ff','#e9b0ff','#fff0fa'],
+ ['#092535','#0d5762','#159575','#27e19c','#9affd9','#f4fff3'],
+ ['#291123','#801d29','#bf3524','#fa7d35','#ffc529','#fff0a4']
+]
+function cluster(g,id){
+ const {p,r,poly,stroke}=g,c=jewels[id]
+ function prism(x,y,w,h,a){
+  p.save();p.translate(x,y);p.rotate(a)
+  const v=round(-h+w*1.6)
+  const contour=[-w,0,-w,v+2,0,-h,w,v,w,0]
+  stroke([...contour,-w,0],3,c[0])
+  poly(contour,c[2])
+  poly([-w,0,-w,v+2,-3,v+5,-2,0],c[3])
+  poly([2,0,3,v+4,w,v,w,0],c[1])
+  poly([-w,v+2,0,-h,-2,v+6],c[5])
+  poly([0,-h,w,v,3,v+5,-2,v+6],c[4])
+  poly([0,-h,3,v+4,w,v],c[3])
+  poly([-w,v+4,-3,v+9,-w,v+13],c[4])
+  poly([-2,v+9,3,v+4,3,v+13,-2,v+21],c[3])
+  poly([-w,-4,w,-w*1.8,w,-1,-w,2],c[0]+'68')
+  r(-w+1,v+5,1,max(4,h*.38),c[4]);r(2,v+6,1,max(5,h*.45),c[3]);p.restore()
+ }
+ prism(-8,6,10,52,-.59);prism(6,7,8,45,.72)
+ prism(-3,3,13,72,.12);prism(7,8,9,42,.38)
+ prism(-14,10,7,35,-.21);prism(23,10,5,28,1.09)
+ prism(-23,11,6,23,-.89);prism(-3,12,6,26,.08)
+ poly([-53,17,-40,5,-27,9,-18,5,-4,13,7,9,21,12,39,5,51,15,46,22,-44,22],c[0])
+ for(let i=0;i<6;i++){
+  const x=-37+14*i,v=12+round(4*rand(i))
+  poly([x-7,v+3,x-3,v-4,x+4,v-5,x+7,v+3],c[1])
+  r(x-3,v-4,5,1,c[3])
+ }
+}
+function geode(t,x,y,id,sz,flip,hang){
+ const c=jewels[id]
+ rock.save();rock.translate(round(x),round(y))
+ if(hang)rock.scale(1,-1)
+ // A broken shelf sockets each cluster into the wall.
+ const wall=x<0?-1:1
+ rock.save();rock.scale(wall*sz,sz)
+ facet([-46,6,-21,4,23,6,78,-10,73,26,42,32,18,41,-2,26,-28,25,-46,16],c[0])
+ facet([-40,10,3,11,62,1,39,18,22,20,8,26,-32,17],c[1])
+ vein([-42,11,-27,17,5,18,29,14,49,16],2,c[2])
+ rock.restore()
+ aura(0,-32*sz,77*sz,c[3]+'47')
+ specimen('gem'+id,g=>cluster(g,id),0,0,sz,0,flip)
+ const phase=sin(t*2+x)
+ shine(round(flip*6*sz),round(-70*sz),max(0,phase-.52)*10,c[5])
+ shine(round(flip*-35*sz),round(-37*sz),max(0,-phase-.8)*14,c[4])
+ rock.restore()
+}
+// Water and magma occupy separate cavities in the rock. The current is
+// anchored to the basin so that it never follows the camera on the way down.
+function basin(t,y,half,hot){
+ const c=hot?['#561429','#a62322','#df3c18','#fb771d','#ffcc46','#fff49e']:
+  ['#0b243b','#104159','#116b81','#20a6af','#4ce0d0','#b8fff1']
+ if(y< -94||y>254)return
+ const n=hot ? .6 : 1.2
+ aura(0,y,half*.92,c[3]+'73')
+ for(let j=0;j<77;j++){
+  const span=round(half*(.94-j*.003)+2*sin(j*.38))
+  band(-span,y+j,span*2,1,c[j===0?5:j<3?4:j<7?3:j<18?2:j<37?1:0])
+ }
+ for(let u=-half;u<half;u++){
+  const v=round(y+57+7*sin(.066*u)+6*cos(.13*u)+abs(6*sin(u*.2)))
+  band(u,v,1,y+78-v,hot?'#200f21':'#10192c')
+  band(u,v,1,4,c[0]);band(u,v,1,1,c[1])
+ }
+ for(let k=0;k<56;k++){
+  const j=round(63*rand(k+135)**2)
+  const x=round(half*(rand(k+65)-.51)*1.35+4*sin(k+t*n))
+  const len=round(5+5*sin(k+t*n)+5*rand(k+24))
+  band(x,y+j,len,1,c[j<6?5:j<16?4:j<32?3:1])
+ }
+ for(let i=0;i<12;i++){
+  const x=half*(rand(308+i)-.53)*1.55,d=rand(i+92),w=3+d*21,v=y+21+d*47
+  facet([x-w,v,x-w*.3,v-w*.46,x+w*.5,v-w*.35,x+w,v+1],c[0])
+  band(x-w,v+1,w*2,1,c[2])
+ }
+}
+// A vertical ribbon, broken glints and a small fan of spray.
+function cascade(t,x,y,h,w,hot){
+ if(y< -10||y-h>226)return
+ const c=hot?['#a92a20','#f84814','#ff9228','#ffe479']:['#14526a','#178d9d','#49dac8','#b6fff0']
+ const u=round(x-w*.5)
+ const s=x<0?-1:1,v=y-h
+ const shelf=hot?'#321226':'#0e253a'
+ // Flow from a crack on the nearer wall, with a wet, overhanging sill.
+ facet([x,v-2,x+s*69,v-8,x+s*71,v+36,x+s*44,v+22,x+s*30,v+24,x+s*11,v+10,x,v+8],shelf)
+ vein([x,v+1,x+s*15,v,x+s*23,v-3,x+s*51,v-3],4,c[0])
+ vein([x,v,x+s*15,v-1,x+s*23,v-4,x+s*51,v-4],2,c[2])
+ vein([x+4*s,v+8,x+s*18,v+7,x+s*24,v+5,x+s*47,v+5],2,c[0])
+ band(u-1,v-1,w+4,2,c[2])
+ band(u+1,v-1,w*.53,1,c[3])
+ aura(x,y-24,48,c[2]+'4c')
+ band(u-2,y-h,w+5,h,c[0])
+ for(let j=0;j<w;j++){
+  const l=j/w
+  band(u+j,y-h,1,h,c[l<.13||l>.86?1:l<.37?3:2])
+ }
+ for(let j=0;j<13;j++){
+  const px=u+floor(rand(j)*w)
+  const v=((hot?16:48)*t+j*19)%(h-12)
+  band(px,y-h+v,j%2+1,3+rand(j)*11,c[j%2?1:3])
+ }
+ for(let j=0;j<8;j++){
+  const q=(t*(hot ? .9:1.5)+j*.33)%1
+  const dx=(rand(j*13)-.5)*(w+q*20)
+  orb(round(x+dx),round(y-2-sin(PI*q)*5),1,c[j%2+2])
+ }
+ orb(x,y,w,c[2],3);band(x-w,y-1,2*w,1,c[3])
+}
+function fault(t,x,y,sz,flip,at){
+ const path=[]
+ let u=0
+ for(let i=0;i<14;i++){
+  u+=round(21*(rand(i+at)-.5))
+  path.push(u,-64+i*10)
+ }
+ rock.save();rock.translate(x,y);rock.scale(sz*flip,sz)
+ aura(0,0,66,'#f2441c70')
+ vein(path,6,'#411127');vein(path,4,'#bf3018');vein(path,2,'#fc6914')
+ vein([path[12],-4,20,-21,33,-25,36,-33],2,'#fa651c')
+ vein([path[14],6,-21,14,-32,27],2,'#ee431b')
+ rock.globalAlpha=.73+.19*sin(t*2.2+x)
+ vein(path.slice(4,24),1,'#ffea6b')
+ rock.restore()
+}
+// Build one continuous folded mantle section, with rising hot rock and
+// cooler return currents. Independent eddies bend neighbouring strata.
+let mantleMap
+function convection(){
+ const {tile,rect:r}=fieldCanvas(384,640)
+ const c=['#3a101e','#651223','#8d1721','#b92116','#e1390e','#f86013','#fc9122','#ffc843','#fff28c']
+ const cells=[[-99,103,119,3.9],[93,157,145,-4.1],[-24,276,174,3.8],[113,348,132,-3.8],[-125,413,163,-3.6],[48,533,220,4.7]]
+ for(let y=0;y<640;y++){
+  let from=0,last=0
+  for(let x=0;x<=384;x++){
+   let u=x-192,v=y
+   for(const [a,b,k,spin] of cells){
+    const dx=u-a,dy=v-b,r2=(dx*dx+dy*dy)/(k*k)
+    if(r2>1)continue
+    const angle=(1-r2)**2*spin,s=sin(angle),co=cos(angle)
+    u=a+dx*co-dy*s;v=b+dx*s+dy*co
+   }
+   const q=.025*v+.011*u+.68*cos(u*.027)+.26*sin(v*.054+u*.012)
+   const flow=.47+.25*sin(q*2)+.16*cos(4.2*q+.023*u)+.11*sin(10*q+.044*u)+.045*sin(q*28)
+   const key=clamp(floor(9*(flow+.05*(y/640))),0,8)
+   if(key!==last||x===384){
+    if(x>from)r(from,y,x-from,1,c[last])
+    from=x;last=key
+   }
+  }
+ }
+ return tile
+}
+function mantle(t,m,half){
+ if(m<2580)return
+ mantleMap??=convection()
+ const amount=smooth((m-2870)/375)
+ if(!amount)return
+ rock.save()
+ rock.globalAlpha=amount
+ const y=round(68-(m-3150)*.337)
+ rock.drawImage(mantleMap,-half,y,half*2,640)
+ // The overlying crust tapers into overhanging slabs. Veins between them
+ // stay aligned with the rising mantle as the player crosses the boundary.
+ if(y> -62){
+  for(let x=-half;x<half;x++){
+   const seam=y+round(28+11*sin(x*.067)+10*cos(x*.112)+5*rand(floor(x/9))+rand(x)*2)
+   band(x,y,1,seam-y,'#220f21')
+   band(x,seam-8,1,8,'#571a2a')
+   band(x,seam-3,1,3,'#a72819')
+   band(x,seam,1,1,'#ff9d21')
+  }
+ }
+ for(const [z,s] of [[130,-1],[175,1],[252,-1],[329,1],[429,-1],[492,1]]){
+  const v=y+z+5*sin(t*.86+z)
+  if(v< -140||v>356)continue
+  rock.globalAlpha=amount*(.48+.35*sin(t*1.23+s*4+z))
+  aura(s*.4*half,v,half*.6,'#ffb32e91')
+ }
+ rock.restore()
+}
+function slab(x,y,s,id){
+ const [deep,mid,edge]=palette(3600)
+ rock.save();rock.translate(x,y);rock.scale(s,s);rock.rotate(id*.47)
+ facet([-21,-4,-13,-15,8,-18,23,-6,14,11,2,15,-16,10],deep)
+ facet([-20,-4,-12,-14,8,-17,14,-10,5,-2,-13,2],mid)
+ facet([7,-17,22,-6,14,9,10,3,14,-10],edge)
+ vein([-20,-4,-12,-15,7,-18,20,-7],1,'#ff9b26')
+ vein([4,-16,-1,-9,5,-5,-5,6],1,'#b2341c')
+ rock.restore()
+}
+function crossSection(t,m,velocity,entry){
+ const half=clamp(round(192*(stage.clientWidth||960)/canvas.getBoundingClientRect().width),54,192)
+ const fit=clamp((half-68)/124), view=viewAt(m)
+ const size=mix(.53,1,fit)*(1.03-.19*view)
+ const Y=at=>round(86+bedY(at)-bedY(m)+(1-entry)*228)
+ section.begin();sectionBase(half,m,entry)
+ if(m<850){
+  const y=Y(451)
+  aura(0,y-44,half*.91,'#188ba977')
+  basin(t,y,half,false)
+  cascade(t,-half*.36,y,92,round(half*.066),false)
+  cascade(t,half*.42,y,39,round(half*.033),false)
+  // A secondary stream drops out of the aquifer.
+  const b=Y(613)
+  basin(t,b,half,false)
+  cascade(t,half*.31,b,68,round(half*.082),false)
+ }
+ if(m>2010&&m<3460){
+  for(const [at,s] of [[2530,1],[2850,-1],[3085,1]]){
+   const y=Y(at)
+   basin(t,y,half,true)
+   cascade(t,s*half*.39,y,at===2850?114:75,round(half*(at===2530 ? .08:.052)),true)
+   if(at===2850)cascade(t,half*.24,y,49,round(half*.036),true)
+   for(let j=0;j<5;j++){
+    const x=half*(rand(j+at)-.5)*1.13
+    const r=round(6+rand(j+at+47)*14)
+    const v=y+3+round(26*rand(j+at+203))
+    facet([x-r,v+1,x-r*.64,v-r*.45,x+r*.4,v-r*.47,x+r,v+1],'#371222')
+    band(x-r,v+1,r*2,1,'#ffb42f')
+   }
+  }
+ }
+ mantle(t,m,half)
+ // Leave a quiet shaft around the rope even in the hottest part of the mantle.
+ const fire=smooth((m-2190)/500)
+ aura(0,88,half*.64+39,tint('#080f22','#190e23',fire)+'b2')
+ const y=Y(0)-160
+ const w=round(half*(1-.12*view-.12*(1-fit)-.27*smooth((m-3030)/400)))
+ for(const side of [-1,1]){
+  rock.save()
+  rock.translate(side*half,0);rock.scale(-side,1)
+  rock.drawImage(side<0?westFace:eastFace,0,y,w,2080)
+  rock.restore()
+ }
+ // Find centres are in the rock beds and stay visible at portrait widths.
+ function place(at,x,key,paint,k=1,angle=0,flip=1){
+  const v=Y(at)
+  if(v< -105||v>321)return
+  const width=key==='skull'?67:key==='fish'?59:key==='ammonite'?37:20
+  const u=round(half*x),s=x>0?1:-1,w=round(width*size*k),h=round(w*(key==='skull' ? .61:key==='fish' ? .47:1))
+  const [deep,mid,edge]=palette(at)
+  rock.save();rock.translate(u,v);rock.scale(s,1);rock.rotate(s*angle)
+  // Fossil and the surrounding matrix sit on the same bed.
+  const matrix=[-w-9,4,-w-2,-h*.66,-w*.4,-h-6,w*.1,-h-2,w*.5,-h-8,w*1.06,-h*.64,w*1.15,h*.24,w*.5,h*.94,0,h+6,-w*.7,h*.9]
+  vein([...matrix,matrix[0],matrix[1]],4,deep)
+  facet(matrix,tint(mid,deep,.35))
+  vein(matrix.slice(0,8),2,tint(mid,edge,.36))
+  rock.restore()
+  specimen(key,paint,u,v,size*k,angle,flip)
+ }
+ if(m<540){
+  roots(-half*.69,Y(-116),1);roots(half*.58,Y(-80),-1)
+  roots(-half*.93,Y(88),1)
+  place(58,.62,'wheel',g=>scrap(g,'wheel'),1,.24)
+  place(149,-.6,'bottle',g=>scrap(g,'bottle'),1.08,.94)
+  place(231,.65,'pail',g=>scrap(g,'pail'),1,-.42)
+ }
+ if(m>60&&m<870){
+  for(const [at,side] of [[398,1],[544,-1]]){
+   const v=Y(at),x=side*half*.57
+   for(let j=0;j<4;j++){
+    const q=(t*.52+j*.32)%1
+    const a=round(x+half*.12*rand(j)*side),b=round(v-26+q*q*65)
+    orb(a,b,1,'#61e5d7',2);band(a,b-2,1,2,'#a2fcee')
+   }
+  }
+ }
+ place(686,-.62,'ammonite',ammonite,1.1,-.21)
+ place(792,.64,'fish',fish,.83,-.3)
+ place(941,-.67,'fern',fern,.93,.52)
+ place(1062,.62,'skull',skull,1.01,.09)
+ place(1179,-.58,'ammonite',ammonite,.66,.64,-1)
+ place(1210,.69,'fern',fern,.46,-.45)
+ for(const [at,x,id,k,hang] of [
+  [1350,-.63,0,.71,false],[1450,.64,0,1.31,false],[1510,-.65,0,.44,true],
+  [1640,.71,1,.63,true],[1800,-.62,1,1.42,false],[1930,.59,1,.95,false],
+  [2015,-.68,2,.48,true],[2170,.6,2,1.26,false],[2250,-.69,2,.64,false],
+  [2330,.66,3,.57,false]]){
+  const v=Y(at)
+  if(v>=-140&&v<356)geode(t,x*half,v,id,k*size,x<0?1:-1,hang)
+ }
+ if(m>1950){
+  for(const [at,s] of [[2410,-1],[2550,1],[2760,-1],[2890,1],[3020,-1],[3190,1],[3490,-1],[3860,1]]){
+   const v=Y(at)
+   if(v> -100&&v<316)fault(t,s*half*(at>3300 ? .82:.69),v,size*(.74+.36*rand(at)),s,at)
+  }
+  if(m>2780)for(let j=0;j<13;j++){
+   const v=Y(3140+j*87),side=j%2===0?-1:1
+   if(v> -32&&v<250)slab(half*(.36+.14*rand(j))*side,v+round(2*sin(j+t*.81)),size*(.4+.59*rand(j+7)),j)
+  }
+ }
+ foreground(t,m,half,velocity,entry)
+ ctx.drawImage(section.tile,0,0,960,540)
+ if(m>225&&m<532)flock(t,Y(375)*2.5,half*2.5,.68*smooth((m-225)/105)*(1-smooth((m-398)/134)))
+}
+
+// A brief flinch at the large jaw exposed in the fossil bed.
+const frightAt=m=>smooth((m-875)/130)*(1-smooth((m-1110)/120))
 const animal=spriteGrid(162,145,81,77)
-const batPaths=[[-.56,-47,1.84],[.59,34,1.56],[.33,-109,1.18]]
+const batPaths=[[-.48,-47,1.42],[.56,29,1.23]]
 function flock(t,y,half,visibility){
  if(visibility<=0)return
  ctx.save()
@@ -1541,186 +1477,6 @@ function flock(t,y,half,visibility){
   paint(x,v,scale*min(1,half/232),sin(f+i)*.16)
  }
  ctx.restore()
-}
-function widow(t,x,y,scale){
- const {p,r,d,poly,stroke,begin,paint}=animal
- // A radial web fixed to the cliff. Only the end of the thread follows the spider.
- const w=scale*45,h=y-50*scale,thread='#afc8de58'
- const wx=x+w*.19
- function web(a,f){return [wx+w*f*cos(a),h+w*f*sin(a)]}
- for(let i=0;i<11;i++){
-  const a=i*TAU/11,b=(i+1)*TAU/11
-  link(wx,h,...web(a,1.26),1,thread)
-  for(let f=.32;f<1.1;f+=.37){
-   const mid=web((a+b)/2,f*.86)
-   link(...web(a,f),...mid,1,thread);link(...mid,...web(b,f),1,thread)
-  }
- }
- x+=sin(t*1.8)*scale*6;y+=scale*4*sin(t*2.4)
- link(wx,h,x,y-11*scale,2,'#e0e4e9')
- begin()
- const k='#0d0b19',violet='#362340',edge='#886084',red='#ee3d34'
- for(const s of [-1,1]){
-  p.save();p.scale(s,1)
-  for(let j=0;j<4;j++){
-   const a=sin(t*3+s+j*1.7)
-   const u=round(22+j*6+3*a),v=round(-33+j*13+3*a)
-   const foot=round(34+4*j+4*cos(t*2+j))
-   const points=[5,j*4-8,u-6,v+3,u,v,foot+4-j,round(v+7+j*2),foot,round(v+21+3*a)]
-   stroke(points,5,k);stroke(points.slice(0,8),3,violet)
-   d(u,v,3,k);r(u-2,v-2,4,2,edge)
-   stroke([u+2,v+2,foot-j+3,v+6+j*2],1,edge)
-   poly([foot-3,v+14,foot+3,v+15,foot-2,v+27,foot-6,v+30],k)
-   stroke([u-6,v+4,u-4,v+2],3,j%2?'#e98858':'#b04c55')
-  }
-  p.restore()
- }
- d(0,-11,17,k,18);d(0,-13,15,violet,15)
- d(0,-14,13,'#221932',13)
- for(const s of [-1,1]){
-  p.save();p.scale(s,1)
-  poly([0,-22,8,-24,5,-18,1,-15,5,-12,3,-10,0,-11],red)
-  stroke([7,-25,12,-21,14,-16],2,edge)
-  p.restore()
- }
- d(0,3,14,k,12);d(0,1,12,'#291b33',10);d(0,5,11,k,7)
- for(let s of [-1,1]){
-  p.save();p.scale(s,1)
-  const f=round(sin(4*t+s))
-  poly([3,9,9,10,9+f,16,5+f,21,6,15,3,13],'#f6cf95')
-  poly([2,2,9,-1,7,4,3,5],'#ff4b35');r(3,2,3,2,'#ffdd76')
-  r(4,-3,2,2,red);r(8,-5,2,2,red);r(10,1,2,2,red)
-  p.restore()
- }
- paint(x,y,scale,sin(t*1.8)*.06)
-}
-function scorpion(t,x,y,scale,flip){
- const {p,r,d,poly,stroke,begin,paint}=animal
- begin()
- const k='#130e21',b='#713245',e='#e47437',g='#ffc566'
- // The animal stands on the lip of a broken column.
- for(let j=0;j<6;j++){
-  const w=39-j*3
-  r(-w,12+j*5,2*w,6,'#191329');r(-w,12+j*5,w+round(11*cos(j)),2,j?'#482339':'#b76438')
- }
- p.save();p.translate(round(4*sin(t*1.5)),0)
- for(const s of [-1,1]){
-  for(let i=0;i<4;i++){
-   const u=-14+7*i,v=round(2*sin(7*t+i+s))
-   stroke([u,0,u+5*s,5+v,u+8*s,12],3,k);r(u+4*s,5+v,3,2,e)
-  }
- }
- // Jointed tail curves over the back to a hooked sting.
- let u=-15,v=-1
- for(let i=0;i<10;i++){
-  const a=3.23+i*.46+.13*sin(t*2+i*.25),sz=i>7?4:5
-  u+=cos(a)*6;v+=sin(a)*6
-  d(u,v,sz,k);d(u,v,sz-1,b);r(u-1,v-sz+1,4,2,e);r(u-2,v-sz+2,2,1,g)
- }
- poly([u-2,v,u+5,v-1,u+3,v+9,u-3,v+13,u,v+6],k)
- poly([u,v,u+3,v,u+2,v+7,u-1,v+10],g)
- for(let i=0;i<5;i++){
-  const dx=-15+i*5
-  d(dx,0,6,k,7);d(dx,0,5,b,6);r(dx-3,-5,5,3,e);r(dx-3,-5,3,1,g)
- }
- d(10,0,7,k,6);r(9,-4,6,3,e);r(12,-3,2,2,'#fff4ac')
- for(let i=0;i<2;i++){
-  const u=19+8*i,v=i?4:-11
-  stroke([9,1,14,v+4,u,v],5,k)
-  d(u,v,7,k,5);d(u,v,6,b,4)
-  const open=round(2+2*sin(4*t+i))
-  for(let s of [-1,1]){
-   p.save();p.translate(u,v);p.scale(1,s)
-   poly([1,0,3,6,9,6+open,15,3+open,10,3+open,5,1],k)
-   poly([0,0,3,5,9,5+open,13,4+open,7,3+open,4,1],e)
-   p.restore()
-  }
- }
- p.restore();paint(x,y,scale,0,flip)
-}
-function serpent(t,x,y,scale,flip){
- const {p,r,d,poly,stroke,begin,paint}=animal
- begin()
- const k='#101421',green='#1d6053',light='#3e9d73',gold='#ffc15a'
- const sway=round(5*sin(t*.95)),rise=round(3*sin(t*2))
- // Coils loop around the pillar and narrow towards the neck.
- for(let j=0;j<4;j++){
-  const a=round(-14+(j%2)*12),b=49-10*j
-  d(a,b,41-j*4,k,12);d(a,b-1,39-j*4,green,10)
-  d(a,b-4,36-j*4,light,6);d(a-1,b-6,29-j*4,k,4)
-  for(let i=-3;i<4;i++){
-   const q=a+i*8
-   poly([q-3,b-1,q+3,b-1,q+1,b+4,q+3,b+8,q-1,b+7],k)
-   r(q-1,b,2,2,gold)
-  }
- }
- const neck=[]
- for(let i=0;i<=45;i++){
-  const f=i/45
-  neck.push([round(-11-19*sin(PI*f)+f*(20+sway)),round(17-f*(46-rise))])
- }
- for(let i=0;i<2;i++)for(const [j,[u,v]] of neck.entries()){
-  if(!i)d(u,v,11,k)
-  else{d(u,v,9,green);d(u+5,v,4,'#d3a856');d(u-5,v,3,light)}
- }
- for(let j=5;j<43;j+=7){
-  const [u,v]=neck[j];stroke([u-8,v-2,u-3,v+1,u+1,v-2],3,'#12313d');r(u-4,v-1,2,1,gold)
- }
- p.save();p.translate(sway,rise)
- poly([-9,-42,2,-49,20,-48,29,-42,42,-38,46,-31,41,-23,31,-17,7,-16,-6,-23],k)
- poly([-7,-41,4,-47,20,-46,27,-40,41,-37,43,-32,40,-26,13,-22,0,-26],green)
- poly([-3,-42,7,-46,19,-45,29,-39,14,-40,4,-35],light)
- poly([2,-24,17,-20,41,-25,34,-20,12,-17],gold)
- poly([0,-34,8,-39,23,-37,21,-29,12,-28],k)
- d(16,-34,4,gold,3);r(16,-37,1,7,k);r(14,-36,1,1,cream)
- stroke([4,-41,13,-40,22,-38],2,'#a2d879')
- r(36,-34,3,2,k)
- for(let i=0;i<4;i++)r(25+i*3,-29,2,1,light)
- if(sin(3*t)>.08){
-  const v=round(sin(t*13)*3)
-  stroke([38,-24,50,-21,59,-19+v],2,'#fd5051')
-  stroke([56,-19+v,63,-14+v],1,'#fd5051');stroke([56,-19+v,64,-20+v],1,'#fd5051')
- }
- p.restore();paint(x,y,scale,0,flip)
-}
-function wildlife(t,m){
- const half=min(480,480*(stage.clientWidth||960)/canvas.getBoundingClientRect().width)
- const f=clamp((half-148)/305)
- for(const [at,kind] of sightings){
-  const delta=at-m,y=191+delta*.78
-  if(y< -280||y>840)continue
-  const approach=kind==='spider'?smooth((m-589)/146):kind==='serpent'?smooth((m-at+310)/166):smooth((m-at+375)/126)
-  const a=approach*smooth((y+80)/165)*(1-smooth((y-337)/160))
-  if(a<=0)continue
-  ctx.save()
-  ctx.globalAlpha=a*.91
-  if(kind==='bat')flock(t,y,half,a*smooth((m-at+203)/120)*(1-smooth((m-at-81)/130)))
-  if(kind==='spider')widow(t,480+half*.59,y-18,mix(1.38,3.12,f))
-  if(kind==='scorpion'){
-   const s=at<2000?-1:1
-   const rockWidth=half*.48,base=y+38+12*mix(1.7,3.27,f)
-   for(let j=0;j<rockWidth;j+=5){
-    const h=round((1-j/rockWidth)*269+33*rand(j))
-    const u=480+s*(half-j)
-    box(u,base,6,h,'#121222')
-    box(u,base,6,5,'#753e36')
-    if(j%20===0)box(u,base+10,4,h*.41,'#2c2132')
-   }
-   scorpion(t,480+s*half*.55,y+38,mix(1.7,3.27,f),s>0)
-  }
-  if(kind==='serpent'){
-   const s=at<3000?1:-1
-   const base=y+42+mix(1.65,3.14,f)*40
-   for(let j=0;j<half*.65;j+=7){
-    const u=480+s*(half-j)
-    const h=round(45+(1-j/half)*260+29*rand(j))
-    box(u,base,8,h,'#101424')
-    if(j%21===0)box(u,base+31,6,h*.45,'#314138')
-   }
-   serpent(t,480+s*half*.56,y+42,mix(1.65,3.14,f),s>0)
-  }
-  ctx.restore()
- }
 }
 
 const pointer={x:480,y:210,inside:false}
@@ -1754,7 +1510,7 @@ function hanging(t,m,entry,down){
  const x=mix(669,g.x,smooth((entry-.32)/.68)),y=mix(352,g.y,entry)+down*(28+min(drop/6,62))+stretch+slump*15
  const a=-rope.angle*entry
  const bend=rope.pointerId===null?0:clamp(pointer.x-mix(480,x,(pointer.y-pivot)/(y-pivot)),-75,75)
- // Keep the cub silhouetted when the city passes directly behind it.
+ // Keep the cub silhouetted when bright mineral veins pass behind it.
  if(m>1100){
   ctx.save()
   ctx.globalAlpha=smooth((m-1100)/470)
@@ -2001,7 +1757,7 @@ window.addEventListener('resize',fitViewport)
 function swingLimit(){
  const rect=canvas.getBoundingClientRect()
  const visible=stage.clientWidth||rect.width
- const margin=mix(133,78,viewAt(depth))
+ const margin=mix(133,78,viewAt(phase==='vista'?scanDepth:depth))
  return clamp((visible/rect.width*480-margin)/length,.13,.87)
 }
 
@@ -2016,6 +1772,7 @@ const isQuiet=()=>phase==='reveal' && drop<=100
 function setPhase(p){
  release()
  phase=p;since=clock();stage.setAttribute('data-phase',p)
+ $('#arrival').hidden=!(p==='land'&&depth>=mantleDepth&&depth-drop<mantleDepth)
  const quiet=isQuiet()?'yes':'no'
  stage.setAttribute('data-quiet',quiet)
  $('#reveal').setAttribute('data-quiet',quiet)
@@ -2098,7 +1855,7 @@ field.onkeydown=e=>{
 }
 $('#skip').onclick=()=>submitResult(noAnswer('pass'))
 function landingTime(m,gain){
- const firstVista=m>=cityDepth&&m-gain<cityDepth
+ const firstVista=m>=mantleDepth&&m-gain<mantleDepth
  return (gain>=350 ? .55 : .28)+(firstVista ? 1.48 : 0)
 }
 function reveal(){
@@ -2121,17 +1878,48 @@ function next(){
  if(phase!=='reveal'||clock()-since<.38)return
  if(log.length<8)return ask()
  setPhase('end')
+ $('#finish').textContent=depth>=mantleDepth?'マントル到達':zoneAt(depth)
  $('#total').textContent=depth.toLocaleString('ja-JP')+' m'
  $('#rows').innerHTML=log.map((r,i)=>'<article style="animation-delay:'+i*.059+'s"><small>0'+(i+1)+'</small><span>'+(r.canonical||OUTCOME_TEXT[r.outcome])+'</span><b style="color:'+accents[levelOf(r)]+'">'+(tierOf(r).name||'—')+'</b><strong>'+r.gain+' m</strong></article>').join('')
 }
 $('#next').onclick=next
-$('#look').onclick=()=>{
+// Survey mode has an independent camera. Scrubbing never awards points,
+ // changes the answer log or changes the depth used for the next run.
+const slider=$('#strata')
+let scanDepth=0,scanGoal=0,scanReturn='surface'
+function survey(from){
+ scanReturn=from
+ const preview=from==='surface'
+ const cap=preview?4000:depth
+ scanDepth=scanGoal=preview?0:depth
+ slider.max=String(cap);slider.value=String(scanDepth)
+ slider.disabled=!cap;slider.setAttribute('aria-valuetext',zoneAt(scanDepth)+' '+scanDepth+' m')
+ $('#rangeEnd').textContent=cap.toLocaleString('ja-JP')+' m'
+ $('#back').textContent=preview?'地上へ戻る':'結果に戻る'
  setPhase('vista')
- $('#vista div').textContent=zoneAt(depth)+'　'+depth.toLocaleString('ja-JP')+' m'
+ readDepth(scanDepth)
 }
-$('#back').onclick=()=>setPhase('end')
+function readDepth(m){
+ const label=zoneAt(m),text=round(m).toLocaleString('ja-JP')+' m'
+ if($('#formation').textContent!==label)$('#formation').textContent=label
+ if($('#reading').textContent!==text)$('#reading').textContent=text
+}
+slider.oninput=()=>{
+ scanGoal=clamp(+slider.value,0,+slider.max)
+ slider.setAttribute('aria-valuetext',zoneAt(scanGoal)+' '+scanGoal+' m')
+}
+$('#tour').onclick=()=>survey('surface')
+$('#look').onclick=()=>survey('end')
+$('#back').onclick=()=>setPhase(scanReturn)
+function openSurveyLink(){
+ if(window.location?.hash==='#strata'&&phase==='surface')survey('surface')
+}
+window.addEventListener('hashchange',openSurveyLink)
+openSurveyLink()
+// Prepare the bed textures while the player is still on the meadow.
+window.requestIdleCallback?.(prepareStrata)
 document.addEventListener('keydown',e=>{
- if(e.key==="Escape"&&phase==="vista")setPhase("end")
+ if(e.key==="Escape"&&phase==="vista")setPhase(scanReturn)
  if(e.repeat||e.isComposing||e.defaultPrevented||e.target.tagName==='BUTTON')return
  if(e.key==='Enter'&&phase==='reveal'){e.preventDefault();next()}
  if(e.key==='Enter'&&phase==='surface'){e.preventDefault();start()}
@@ -2194,7 +1982,12 @@ function draw(ms){
  const entry=waiting?0:jumping?smooth((age-.65)/1.05):1
  const progress=falling?clamp(age/duration):0,down=drop?sin(progress*PI):0
  const distance=progress**3*(10-15*progress+6*progress**2)
- const m=depth+drop*distance
+ if(phase==='vista'){
+  scanDepth+=(scanGoal-scanDepth)*(1-Math.exp(-dt*10))
+  if(abs(scanGoal-scanDepth)<.5)scanDepth=scanGoal
+  readDepth(scanDepth)
+ }
+ const m=phase==='vista'?scanDepth:depth+drop*distance
  const pulse=clamp(1-(t-hit)/.7)**2
  ctx.imageSmoothingEnabled=false
  box(0,0,960,540,'#080e1c')
@@ -2204,7 +1997,7 @@ function draw(ms){
   const zoom=1+pulse*.33
   const g=grip()
   ctx.translate(g.x,g.y);ctx.scale(zoom,zoom);ctx.translate(-g.x,-g.y)
-  dungeon(t,m,down,entry)
+  crossSection(t,m,down,entry)
   if(entry<1){grove(t,entry*700);overhang(entry*700,t)}
   if((phase!=='reveal'||isQuiet()||age<.28)&&phase!=='end'){
    if(phase==='reveal'&&!isQuiet())ctx.globalAlpha=1-smooth(age/.28)

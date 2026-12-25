@@ -22,7 +22,7 @@ function game(phone=false){
     ...quiz, document:{createElement:()=>({getContext:()=>ctx}),querySelector:get,addEventListener:noop},window:{addEventListener:noop,matchMedia:()=>({matches:phone})},
     performance:{now:()=>now},requestAnimationFrame:f=>{frame=f},Image:class{naturalWidth=971}
   }
-  const api=runInNewContext(source+'\n;({grip, viewAt, farY, isQuiet, batPaths, sightings, frightAt, zoneAt, wildlife, get sparkCount(){return particles.length}, ask, get phase(){return phase},get depth(){return depth}, swingLimit,setPack(q){questions=q}})',sandbox)
+  const api=runInNewContext(source+'\n;({grip, viewAt, farY, bedY, isQuiet, batPaths, frightAt, zoneAt, crossSection, get scanDepth(){return scanDepth}, get sparkCount(){return particles.length}, ask, get phase(){return phase},get depth(){return depth}, swingLimit,setPack(q){questions=q}})',sandbox)
   const tick=ms=>frame(now+=ms)
   get('#start').onclick()
   tick(500);tick(1300)
@@ -58,7 +58,7 @@ test('Eight rounds resolve only after movement, preserve depth on misses and all
       tick(2100)
       assert.equal(api.phase,'land')
       assert.equal(api.depth,sum)
-      const firstView=sum>=1600&&previous<1600
+      const firstView=sum>=3200&&previous<3200
       tick(600)
       if(firstView){
         assert.equal(api.phase,'land')
@@ -72,6 +72,11 @@ test('Eight rounds resolve only after movement, preserve depth on misses and all
     assert.equal(api.phase,'end')
     get('#look').onclick();tick(30)
     assert.equal(api.phase,'vista')
+    assert.equal(+get('#strata').max,sum)
+    get('#strata').value=0;get('#strata').oninput()
+    for(let j=0;j<20;j++)tick(50)
+    assert.equal(api.scanDepth,0)
+    assert.equal(api.depth,sum)
     get('#back').onclick()
     assert.equal(api.phase,'end')
   }
@@ -108,12 +113,12 @@ test('Portrait limits swing and accepts a touch release without opening the keyb
   assert.equal(focused,false)
 })
 
-test('The distant city moves continuously through all 4,000 metres',()=>{
+test('Far strata scroll more slowly than the visible fossil beds over all 4,000 metres',()=>{
   const {api}=game()
   let previous=api.farY(0)
   for(let m=1;m<=4000;m++){
     const y=api.farY(m)
-    assert.ok(y>previous && y-previous<.403,'the far layer moves more slowly than the galleries')
+    assert.ok(y>previous && y-previous<api.bedY(m)-api.bedY(m-1),'far layers should move more slowly')
     previous=y
   }
 })
@@ -145,21 +150,62 @@ test('Only rare or better answers trigger the celebration after landing',()=>{
   }
 })
 
-test('The meadow leads to a bare cave, bats, falls and a spider before the ruins',()=>{
+test('The cutaway follows the same sequence in portrait and landscape',()=>{
   for(const phone of [false,true]){
     const {api}=game(phone)
-    assert.equal(api.batPaths.length,3)
+    assert.equal(api.batPaths.length,2)
     assert.ok(api.batPaths.every(([offset])=>Math.abs(offset)>.21))
-    assert.deepEqual(Array.from([0,350,600,850,1150,1600],api.zoneAt),
-      ['草原の洞穴','コウモリの広間','地底の大瀑布','大蜘蛛の巣','崩れた参道','失われた帝都'])
-    assert.deepEqual(Array.from(api.sightings.slice(0,4),pair=>pair[1]),['bat','spider','scorpion','serpent'])
-    for(const [at,kind] of api.sightings){
-      assert.equal(api.frightAt(at),kind==='spider'?1:0)
-      for(const frame of [0,.39,1.62])api.wildlife(frame,at)
-    }
+    assert.deepEqual(Array.from([0,130,400,770,1070,1400,1800,2150,2280,2550,3199,3200,4000],api.zoneAt),
+      ['草原の表土','埋もれたガラクタ','地下水脈','太古の海底','恐竜の化石層','水晶の岩窟',
+       '紫水晶の晶洞','エメラルド鉱脈','灼熱の岩盤','マグマ溜まり','地殻の底','マントル','マントル'])
+    for(let m=0;m<=4000;m+=50)api.crossSection(m*.003,m,.5,1)
     assert.equal(api.frightAt(0),0)
-    assert.equal(api.frightAt(600),0)
-    assert.ok(api.frightAt(700)>0&&api.frightAt(700)<api.frightAt(900))
-    assert.ok(api.frightAt(1100)<api.frightAt(900))
+    assert.equal(api.frightAt(1050),1)
+    assert.equal(api.frightAt(1300),0)
   }
+})
+
+test('A preview can reach the mantle and return without changing the score',()=>{
+  const {api,get,tick}=game(true)
+  get('#return').onclick()
+  get('#tour').onclick()
+  assert.equal(api.phase,'vista')
+  get('#strata').value=4000
+  get('#strata').oninput()
+  for(let i=0;i<20;i++)tick(50)
+  assert.equal(api.scanDepth,4000)
+  assert.equal(get('#formation').textContent,'マントル')
+  assert.equal(api.depth,0)
+  get('#back').onclick()
+  assert.equal(api.phase,'surface')
+  get('#start').onclick();tick(1800)
+  assert.equal(api.phase,'ask')
+  assert.equal(api.depth,0)
+})
+
+test('A perfect run enters the mantle once and reaches 4,000 m',()=>{
+  const {api,tick,get}=game()
+  const pack=QUESTION_PACKS[0]
+  api.setPack(pack)
+  let arrivals=0
+  for(const [i,q] of pack.entries()){
+    const correct=q.answers.find(a=>quiz.evaluateAnswer(q,a.name).gain===500)
+    assert.ok(correct)
+    get('input').value=correct.name
+    get('#send').onclick()
+    tick(2100)
+    assert.equal(api.phase,'land')
+    if(!get('#arrival').hidden){
+      arrivals++
+      assert.equal(i,6)
+      tick(1300);assert.equal(api.phase,'land')
+    }
+    tick(800);assert.equal(api.phase,'reveal')
+    assert.equal(get('#arrival').hidden,true)
+    tick(600);get('#next').onclick()
+  }
+  assert.equal(arrivals,1)
+  assert.equal(api.phase,'end')
+  assert.equal(api.depth,4000)
+  assert.equal(get('#finish').textContent,'マントル到達')
 })
