@@ -759,29 +759,31 @@ function paw(x,y){
  lobe(x-3,y-2,7,4,1,fur)
  for(const k of [-1,1])box(x+k,y+1,1,1,'#da8846')
 }
-const coat={X:'#1d1420',O:'#ec7724',H:'#ffa22b',S:'#b84920',W:'#fff0ce',D:'#e3af74'}
+const coat={X:'#2a1721',O:'#f48424',H:'#ffad35',S:'#cc5f20',W:'#fff1d0',D:'#f3c183'}
 const mask=[
- 'XXXXXXX',
- 'XXHHHHHXXX',
- 'XXXHHXXOOOXX',
- 'HHHHXXHOOOOOX',
- 'XXXXXHHHXXOOX',
- 'XHHHHHHOOOXXXX',
- 'XXXHHHWWWHHOXX',
- 'XHHHWWWWHOOOXX',
- 'HHOOWWWOOOXXXX',
- 'HHOOOOOOXXXWOX',
- 'HHOOOOOOOOWWWXX',
- 'HHHOOOOOWWWXXX',
- 'HHHOOOOOWXXDWWX',
- 'HHHHHWWWXWWWWXX',
- 'OHHOWWWWWWWXXX',
- 'WOWWWWWWWXWWX',
+ 'XXXXXX',
+ 'XXHHHHXXXX',
+ 'XXHHHHHHOOXX',
+ 'XXHHHXXHHHOOX',
+ 'XHHHXXHHHHOOOX',
+ 'XHHHXHHHHHOOOX',
+ 'HHHHHHHHHOOOOSX',
+ 'HHHHHHHHHOOXXXX',
+ 'HHHHHWWWHOOOXXSX',
+ 'HHHHHHHHHHOOOOSX',
+ 'HHHHHHHHHOOOOSOX',
+ 'HHHHHHHHOOOOXXXXX',
+ 'HHHHHHHHOOOXXOOSX',
+ 'HHHHHHHHOOOWWWWSX',
+ 'HHHHHHWWWWWWWWWX',
+ 'HHHWWWWWWWWWWWWX',
+ 'HWWWWWWWWWWWWWX',
+ 'WWWWWWWWWWWWWWX',
+ 'WWWWWWWWWWWWWX',
+ 'WWWWWWWWWWWWX',
  'WWWWWWWWWWXX',
- 'WWWWWWWWWX',
- 'WDWWWWDDX',
- 'DDDDDDXX',
- 'XXXXXX'
+ 'DDDDDDDDXX',
+ 'XXXXXXXX'
 ]
 function tiger(x,y,t,size,angle,pose,speed=0){
  const hold=pose==='rope',happy=pose==='happy',ground=pose==='idle',sad=pose==='sad'
@@ -811,56 +813,50 @@ function tiger(x,y,t,size,angle,pose,speed=0){
  ctx.save()
  ctx.translate(0,round((sway+1)*.6)-beat*2)
  ctx.rotate(ground ? .16+tilt : tilt-angle*.28)
- // Small dark ears with pale spots. The stripes narrow towards the nose.
+ // Round ears and a short muzzle keep the cub's proportions.
  for(const side of [-1,1]){
-  const ear=side*10,ey=-20+(sin(t*4+side)>.93?1:0)
-  lobe(ear-4,ey-4,9,10,3,black)
-  lobe(ear-2,ey-2,5,5,2,fur)
-  lobe(ear-3,ey,7,5,2,shade)
+  const ear=side*11,ey=-22+(sin(t*4+side)>.93?1:0)
+  lobe(ear-5,ey-5,11,11,4,black)
+  lobe(ear-4,ey-4,9,9,3,orange)
+  lobe(ear-3,ey-3,7,7,3,black)
+  lobe(ear-2,ey-2,5,5,2,'#e5a267')
  }
  const turn=ground?1:0
- const gaze=ground?1:!pointer.inside?0:round(clamp((pointer.x-x)/210,-1,1))
- const shut=(t%3.31<.12&&!speed)||sad
- for(const side of [-1,1]){
-  ctx.save()
-  ctx.scale(side,1)
-  // One half of the face, reflected around the bridge.
-  for(let j=0;j<mask.length;j++){
-   const row=mask[j]
-   for(let k=0;k<row.length;k++){
-    const fill=coat[row[k]]
-    if(fill)box(side===1?k:-1+k,-21+j,1,1,fill)
-   }
+ const gaze=ground?1:!pointer.inside?0:round(clamp((pointer.x-x)/220,-1,1))
+ const shut=t%3.31<.115&&!speed
+ lobe(-14,-22,29,21,8,orange)
+ lobe(-12,-9,25,8,4,fur)
+ for(let j=0;j<mask.length;j++){
+  const row=mask[j]
+  for(let k=0;k<row.length;k++){
+   const fill=coat[row[k]]
+   box(k,-23+j,1,1,fill)
+   if(k)box(-k,-23+j,1,1,fill)
   }
-  ctx.restore()
  }
  ctx.translate(turn,0)
  for(const side of [-1,1]){
   const px=(u,v,w,h,c)=>box(side===1?u:1-u-w,v,w,h,c)
-  // An oblique dark lid and a thin amber iris stay legible at depth.
-  const y=ground?-11:-12
-  if(shut){
-   px(3,y+1,5,2,black);px(8,y,2,2,black)
+  const y=ground?-12:-13
+  if(shut||happy||sad){
+   px(4,y+2,5,1,black)
+   if(happy)px(5,y+1,3,1,black)
+   if(sad)px(5,y+3,3,1,black)
   }else{
-   px(3,y,6,4,black)
-   px(6,y-1,4,2,black)
-   px(3,y+2,2,2,black)
-   px(4,y+1,4,1,'#ffcd4d');px(5,y,3,1,'#e8902c');px(5,y+2,2,1,'#e8902c')
-   px(6+side*gaze,y,1,3,black)
-   px(5,y+3,4,1,fur)
+   px(5,y,3,1,black)
+   px(4,y+1,5,2,black)
+   px(5,y+3,3,1,black)
+   px(6-side*gaze,y+2,1,1,'#bb6b2b')
   }
-  px(8,-6,6,1,black);px(13,-7,3,1,black)
-  px(8,-4,4,1,black);px(12,-3,3,1,black)
-  px(4,-5,1,1,shade);px(6,-6,1,1,shade)
+  px(10,-6,6,1,black);px(10,-4,5,1,black)
+  px(6,-6,1,1,'#c57742');px(8,-5,1,1,'#c57742')
  }
- box(-2,-8,5,2,black);box(-1,-6,3,1,black)
- box(-1,-8,3,1,'#b85736')
- box(0,-5,1,2,black)
- box(-3,-4,7,1,black)
+ box(-2,-8,5,1,black);box(-1,-7,3,1,black)
+ box(0,-6,1,1,black)
+ box(-2,-5,2,1,black);box(1,-5,2,1,black)
  if(happy||speed>.55){
-  lobe(-3,-5,7,4,1,black)
-  box(-2,-5,1,2,fur);box(2,-5,1,2,fur)
-  box(-1,-2,3,1,'#cf5736')
+  lobe(-2,-5,5,3,1,black)
+  box(-1,-3,3,1,'#d8633d')
  }
  ctx.restore()
  if(hold){
