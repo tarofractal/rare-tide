@@ -4,7 +4,7 @@
 
 ## 試遊する
 
-[単体版をダウンロード](https://github.com/tarofractal/rare-tide/raw/refs/heads/main/Kotora-Strata.html)してブラウザで開くと、サーバーなしで遊べます。単体版は地層版の共有用スナップショットです。
+[単体版をダウンロード](https://github.com/tarofractal/rare-tide/raw/e56142e26ac8ee7dcabf6017913aebe0d18430fc/Kotora-Strata.html)してブラウザで開くと、サーバーなしで遊べます。単体版は地層版の共有用スナップショットです。
 
 - 「ゲームを開始する」で全8問、各20秒のクイズが始まります。回答ボタンか Enter で送信し、時間内なら誤答後も入力し直せます。
 - ロープはマウスや指でドラッグできます。降下後に正解のレア度を表示します。
