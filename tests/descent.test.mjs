@@ -8,7 +8,7 @@ import {QUESTION_PACKS} from '../src/questions.js'
 // Exercise the production scene loop with a manual clock, no GPU or audio.
 const page = readFileSync(new URL('../src/index.html',import.meta.url),'utf8')
 const source = page.split('<script type="module">')[1].split('</script>')[0].replace(/^import .*$/m,'')
-function game(phone=false){
+function game(phone=false,storage){
   const noop=()=>{}
   const ctx=new Proxy({}, {get:()=>()=>({addColorStop:noop})})
   const elements={}
@@ -19,7 +19,7 @@ function game(phone=false){
   }
   let now=0,frame
   const sandbox={
-    ...quiz, document:{createElement:()=>({getContext:()=>ctx}),querySelector:get,addEventListener:noop},window:{addEventListener:noop,matchMedia:()=>({matches:phone})},
+    ...quiz, localStorage:storage, document:{createElement:()=>({getContext:()=>ctx}),querySelector:get,addEventListener:noop},window:{addEventListener:noop,matchMedia:()=>({matches:phone})},
     performance:{now:()=>now},requestAnimationFrame:f=>{frame=f},Image:class{naturalWidth=971}
   }
   const api=runInNewContext(source+'\n;({grip, viewAt, farY, bedY, isQuiet, batPaths, frightAt, zoneAt, crossSection, get scanDepth(){return scanDepth}, get sparkCount(){return particles.length}, ask, get phase(){return phase},get depth(){return depth}, swingLimit,setPack(q){questions=q}})',sandbox)
@@ -32,7 +32,9 @@ function game(phone=false){
 
 test('Eight rounds resolve only after movement, preserve depth on misses and allow scenic view',()=>{
   for(const pack of QUESTION_PACKS){
-    const {api,tick,get}=game()
+    const stored=new Map()
+    const storage={getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v)}
+    const {api,tick,get}=game(true,storage)
     api.setPack(pack)
     let sum=0
     for(const [i,q] of pack.entries()){
@@ -70,6 +72,9 @@ test('Eight rounds resolve only after movement, preserve depth on misses and all
       get('#next').onclick()
     }
     assert.equal(api.phase,'end')
+    assert.deepEqual(JSON.parse(stored.get('kotora.record.1')),{best:sum,count:1})
+    const replay=game(true,storage)
+    assert.equal(replay.get('#best').textContent,sum.toLocaleString('ja-JP')+' m')
     get('#look').onclick();tick(30)
     assert.equal(api.phase,'vista')
     assert.equal(+get('#strata').max,sum)
@@ -79,6 +84,7 @@ test('Eight rounds resolve only after movement, preserve depth on misses and all
     assert.equal(api.depth,sum)
     get('#back').onclick()
     assert.equal(api.phase,'end')
+    assert.deepEqual(JSON.parse(stored.get('kotora.record.1')),{best:sum,count:1})
   }
 })
 
