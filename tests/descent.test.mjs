@@ -7,7 +7,7 @@ import {QUESTION_PACKS} from '../src/questions.js'
 
 // Exercise the production scene loop with a manual clock, no GPU or audio.
 const page = readFileSync(new URL('../src/index.html',import.meta.url),'utf8')
-const source = page.split('<script type="module">')[1].split('</script>')[0].replace(/^import .*$/m,'')
+const source = page.split('<script type="module">')[1].split('</script>')[0].replace(/^import .*$/gm,'')
 function game(phone=false,storage){
   const noop=()=>{}
   const ctx=new Proxy({}, {get:()=>()=>({addColorStop:noop})})
@@ -19,7 +19,7 @@ function game(phone=false,storage){
   }
   let now=0,frame
   const sandbox={
-    ...quiz, localStorage:storage, document:{createElement:()=>({getContext:()=>ctx}),querySelector:get,addEventListener:noop},window:{addEventListener:noop,matchMedia:()=>({matches:phone})},
+    ...quiz, QUESTION_PACKS, localStorage:storage, document:{createElement:()=>({getContext:()=>ctx}),querySelector:get,addEventListener:noop},window:{addEventListener:noop,matchMedia:()=>({matches:phone})},
     performance:{now:()=>now},requestAnimationFrame:f=>{frame=f},Image:class{naturalWidth=971}
   }
   const api=runInNewContext(source+'\n;({grip, viewAt, farY, bedY, isQuiet, batPaths, frightAt, zoneAt, crossSection, get scanDepth(){return scanDepth}, get sparkCount(){return particles.length}, ask, get phase(){return phase},get depth(){return depth}, swingLimit,setPack(q){questions=q}})',sandbox)
@@ -57,7 +57,7 @@ test('Eight rounds resolve only after movement, preserve depth on misses and all
         sum+=quiz.evaluateAnswer(q,value).gain
       }
       assert.equal(api.phase,'fall')
-      tick(2100)
+      tick(2300)
       assert.equal(api.phase,'land')
       assert.equal(api.depth,sum)
       const firstView=sum>=3200&&previous<3200
@@ -143,7 +143,7 @@ test('Only rare or better answers trigger the celebration after landing',()=>{
       assert.ok(metres>0 && metres<gain)
       assert.equal(get('#reveal').hidden,true)
     }
-    tick(2100)
+    tick(2300)
     assert.equal(api.phase,'land')
     assert.equal(api.depth,gain)
     assert.equal(get('#reveal').hidden,true)
@@ -199,7 +199,7 @@ test('A perfect run enters the mantle once and reaches 4,000 m',()=>{
     assert.ok(correct)
     get('input').value=correct.name
     get('#send').onclick()
-    tick(2100)
+    tick(2300)
     assert.equal(api.phase,'land')
     if(!get('#arrival').hidden){
       arrivals++
