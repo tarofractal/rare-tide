@@ -41,6 +41,7 @@ async function action(db,b){
   const data=await db.prepare('SELECT rev,body FROM rooms WHERE code=? AND expires>?').bind(code,now).first()
   if(!data)return reply({error:'部屋が見つかりません',gone:true},404)
   const r=JSON.parse(data.body);r.rev=data.rev
+  if(r.rules!==2)return reply({error:'新しいルールで部屋を作り直してください',gone:true},409)
   let me=r.players.findIndex(p=>p.key===b.key),error=''
   if(me<0){
    if(b.op!=='join')return reply({error:'部屋を退出しました',gone:true},403)
@@ -50,9 +51,12 @@ async function action(db,b){
    for(let i=2;r.players.some(p=>p.name===newcomer.name);i++)newcomer.name=base+i
    me=r.players.push(newcomer)-1
   }else if(b.op==='leave'){
+   if(r.phase==='end')return reply({ok:true})
    if(r.phase==='play'){
     r.players[me].hp=0;r.players[me].left=true
-    if(me===r.turn||r.players.filter(p=>p.hp).length<2)advance(r,now,true)
+    if(me===r.turn||r.players.filter(p=>p.hp).length<2){
+     r.event=null;r.seq++;advance(r,now,true)
+    }
    }else r.players.splice(me,1)
    if(!r.players.some(p=>!p.left)){
     const del=await db.prepare('DELETE FROM rooms WHERE code=? AND rev=?').bind(code,data.rev).run()
@@ -60,13 +64,21 @@ async function action(db,b){
     return reply({ok:true})
    }
   }else if(r.phase==='play'&&now>=r.until)playMove(r,null,now)
+  else if(b.op==='typing'){
+   // Each write belongs to the active seat and turn. A delayed request cannot
+   // bring an old draft back, even when the same seat gets the next turn.
+   if(r.phase!=='play'||r.turn!==me||b.seq!==r.seq||now<r.startAt||
+      !Number.isSafeInteger(b.id)||b.id<=r.draftId||typeof b.value!=='string')return reply({ok:false})
+   r.draftId=b.id
+   r.draft=Array.from(b.value.replace(/[\p{Cc}\p{Cf}]/gu,'')).slice(0,32).join('')
+  }
   else if(b.op==='begin'&&me===0&&r.phase==='lobby'&&r.players.length>1)beginRound(r,now)
   else if(b.op==='move'&&r.phase==='play'&&r.turn===me&&b.seq===r.seq){
    error=playMove(r,b.pass?null:String(b.value||'').slice(0,60),now)
    if(error)return snapshot(r,me,code,error)
   }else return snapshot(r,me,code,b.op==='move'?'手番が変わりました':'')
   r.rev++;const saved=await db.prepare('UPDATE rooms SET rev=rev+1,body=?,expires=? WHERE code=? AND rev=?').bind(JSON.stringify(r),expiry,code,data.rev).run()
-  if(saved.meta.changes)return b.op==='leave'?reply({ok:true}):snapshot(r,me,code)
+  if(saved.meta.changes)return b.op==='leave'||b.op==='typing'?reply({ok:true}):snapshot(r,me,code)
  }
  return reply({error:'再接続しています'},503)
 }

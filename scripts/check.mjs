@@ -17,40 +17,63 @@ let r=await at(0,'begin')
 assert.equal(r.players.length,4)
 assert.ok(!JSON.stringify(r).includes(key))
 assert.equal((await at(1,'move',{seq:r.seq,value:'a'})).turn,0)
+let now=r.now
+const realNow=Date.now
+Date.now=()=>now
+assert.equal(r.startAt-r.intro,2350)
+assert.equal(r.size,15)
+assert.ok(r.players.every(p=>p.hp===100))
 const a=pack[r.topic].answers[0]
+assert.match((await at(0,'move',{seq:r.seq,value:a.name})).error,/出題中/)
+now=r.startAt+14000
+const draft={seq:r.seq,id:2,value:'かんじ'}
+assert.equal((await at(1,'typing',draft)).ok,false)
+assert.equal((await at(0,'typing',draft)).ok,true)
+assert.equal((await at(0,'typing',{...draft,id:1,value:'か'})).ok,false)
+assert.equal((await at(3,'poll')).draft,draft.value)
 r=await at(0,'move',{seq:r.seq,value:a.name})
 assert.equal(r.turn,1)
-r=await at(1,'move',{seq:r.seq,value:a.aliases[0]||a.name})
-assert.match(r.error,/もう/)
-const expired=JSON.parse(DB.raw.prepare('select body from rooms').get().body)
-expired.until=Date.now()-1000
-DB.raw.prepare('update rooms set body=?').run(JSON.stringify(expired))
+assert.equal(r.draft,'')
+assert.equal((await at(0,'typing',{...draft,id:3})).ok,false)
+assert.equal(r.until-r.startAt,15000)
+assert.equal(r.startAt-now,1250)
+assert.equal(r.players[1].hp,100)
+assert.ok(r.size>15)
+assert.equal(r.size,15+[0,4,6,9,12,16][r.event.level])
+now=r.startAt+500
+assert.match((await at(1,'move',{seq:r.seq,value:a.aliases[0]||a.name})).error,/もう/)
+assert.ok((await at(1,'typing',{seq:r.seq,id:1,value:'途中'})).ok)
+now=r.until
+const expired=r
 const race=await Promise.all([at(1,'poll'),at(0,'poll')])
-r=race[0];assert.equal(r.players[1].hp,expired.players[1].hp)
+r=race[0]
 assert.equal(race[1].seq,r.seq)
+assert.equal(r.players[1].hp,100-expired.size)
+assert.equal(r.draft,'')
 assert.ok(r.players[1].rest)
+assert.equal(r.size,15)
+assert.equal(r.round,2)
+assert.equal(r.startAt-now,3600)
+assert.equal(r.until-r.startAt,15000)
 assert.equal(r.turn,2)
-let skips=0
-for(let j=0;j<180&&r.phase==='play';j++){
- const q=pack[r.topic],word=q.answers.filter(a=>!r.used.includes(a.name)).at(-1).name
- const gain=evaluateAnswer(q,word).gain
- const prev=r
- r=await at(r.turn,'move',{seq:r.seq,value:word})
+for(let j=0;j<120&&r.phase==='play';j++){
+ const q=pack[r.topic],prev=r
+ const answer=q.answers.find(a=>!r.used.includes(a.name))
+ const pass=j>2&&j%3!==1
+ now=r.startAt+5000
+ r=await at(r.turn,'move',{seq:r.seq,pass,value:answer.name})
  assert.equal(r.seq,prev.seq+1)
- assert.equal(r.event.level,[0,50,100,200,350,500].indexOf(gain))
- const streak=r.event.level>=3?prev.players[prev.turn].charge+1:0
- assert.equal(r.players[prev.turn].charge,streak%3)
+ assert.equal(r.event.level,pass?0:[0,50,100,200,350,500].indexOf(evaluateAnswer(q,answer.name).gain))
+ if(j===2){assert.equal(r.turn,2);assert.deepEqual(r.event.skipped,[1])}
  for(let i=0;i<4;i++){
   const hp=prev.players[i].hp
-  assert.equal(r.players[i].hp,i===prev.turn?Math.min(200,hp+(streak===3?15:0)):Math.max(0,hp-[0,0,3,6,10,15][r.event.level]))
+  assert.equal(r.players[i].hp,i!==prev.turn?hp:pass?Math.max(0,hp-prev.size):hp+r.event.healed)
  }
- skips+=r.event.skipped.length
- if(j===2){assert.equal(r.turn,2);assert.equal(r.players[1].rest,false)}
-
+ if(r.phase==='play')assert.equal(r.until-r.startAt,15000)
 }
-assert.equal(skips,1)
 assert.equal(r.phase,'end')
 assert.equal(r.players.filter(p=>p.hp>0).length,1)
+Date.now=realNow
 const record={day,id:crypto.randomUUID(),list:questions.map(q=>q.answers.at(-1).name)}
 await req('score',record)
 await req('score',record)
@@ -67,21 +90,19 @@ duel.players.push(player('b',{}))
 beginRound(duel,0)
 function move(answer){
  duel.topic=0;duel.used=[]
- assert.equal(playMove(duel,answer,100),undefined)
+ assert.equal(playMove(duel,answer,duel.startAt+150),undefined)
 }
-move(null);assert.equal(duel.turn,1)
-move('山口');assert.equal(duel.turn,1);assert.deepEqual(duel.event.skipped,[0])
-move('岡山');assert.equal(duel.turn,0)
-move('山口');move('和歌山')
-assert.equal(duel.event.healed,6)
-assert.equal(duel.players[1].hp,200)
-assert.equal(duel.players[1].charge,0)
-move('山形');assert.equal(duel.players[0].charge,0)
+move('和歌山');assert.equal(duel.players[0].hp,115)
+move('山口');assert.equal(duel.players[1].charge,1)
+move('山形');move('岡山');assert.equal(duel.players[1].hp,115)
+duel.players[0].hp=199
+move('和歌山');assert.equal(duel.players[0].hp,200)
+const prevRound=duel.round
+duel.topic=0;duel.used=pack[0].answers.slice(1).map(a=>a.name)
+playMove(duel,pack[0].answers[0].name,duel.startAt)
+assert.equal(duel.round,prevRound+1);assert.ok(duel.size>15)
+for(let i=0;i<8;i++)move('和歌山')
+assert.equal(duel.size,100)
 move(null);move(null)
-assert.equal(duel.turn,1);assert.ok(!duel.players[1].rest&&!duel.players[0].rest)
-move('山梨');assert.equal(duel.turn,0);move('山梨')
-duel.players[1].hp=100
-for(let j=0;j<3;j++){move('山口');if(j!==2)move('山梨')}
-assert.equal(duel.event.healed,15)
-assert.equal(duel.players[1].hp,115)
-console.log('Rest, repeated passes, rarity streak, interrupted streak and capped recovery passed')
+assert.ok(duel.players.every(p=>!p.rest))
+console.log('Shared draft ordering, timer reset, bubble transfer, carry-over, HP cap and passes passed')
