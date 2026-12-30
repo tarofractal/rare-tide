@@ -38,6 +38,10 @@ test('Eight rounds resolve only after movement, preserve depth on misses and all
     api.setPack(pack)
     let sum=0
     for(const [i,q] of pack.entries()){
+      const rail=get('#questionScale').innerHTML
+      assert.equal((rail.match(/class="done"/g)||[]).length,i)
+      assert.equal((rail.match(/class="next"/g)||[]).length,7-i)
+      assert.ok(rail.includes('<i class="now"><b>Q'+(i+1)+'</b></i>'))
       const previous=sum
       if(i===3) tick(20100)
       else if(i===5) get('#skip').onclick()
@@ -59,6 +63,7 @@ test('Eight rounds resolve only after movement, preserve depth on misses and all
       assert.equal(api.phase,'fall')
       tick(2300)
       assert.equal(api.phase,'land')
+      assert.equal(get('#questionScale').innerHTML,rail)
       assert.equal(api.depth,sum)
       const firstView=sum>=3200&&previous<3200
       tick(600)

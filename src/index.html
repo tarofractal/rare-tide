@@ -48,10 +48,6 @@ h1 b{background:linear-gradient(#fffbea 12%,#ffe8a2 45%,#ffae44 86%);background-
 #zone:before{content:"";background:var(--gold);width:.6cqw;height:.6cqw;rotate:45deg;box-shadow:0 0 0 .18cqw #141322,0 0 0 .24cqw var(--gold)}
 #depth strong{font:bold 3.18cqw Georgia,serif;color:#fff6dc}
 #depth span{font-size:1.45cqw}
-#track{position:absolute;left:4%;top:27%;height:35%;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
-#track:before{content:"";position:absolute;width:1px;background:#ffe1a077;top:0;bottom:0}
-#track i{position:relative;rotate:45deg;width:.78cqw;height:.78cqw;border:1px solid #ffe6b799;background:#0b142d}
-#track .current{background:#ffcd6d;border-color:#fffadb;box-shadow:0 0 0 .2cqw #101329,0 0 0 .29cqw #ffdc89,0 0 1cqw #ffc876;animation:pulse 1.3s infinite alternate}
 @keyframes pulse{to{scale:1.19}}
 #help{position:absolute;right:3.4%;bottom:36%;font-size:1.02cqw;letter-spacing:.08em;background:#081127a6;border-left:2px solid var(--gold);padding:.6cqw 1cqw;animation:appear .4s}
 #ask{background:linear-gradient(transparent 55%,#040c1af2 76%,#050b18 100%);animation:up .42s both}
@@ -171,8 +167,6 @@ canvas{display:block}
  #zone{gap:9px;font-size:clamp(13px,3.2cqw,18px)}
  #zone:before{width:6px;height:6px}
  #depth strong{font-size:clamp(25px,6.6cqw,38px)}
- #track{left:6%;height:29%;top:21%}
- #track i{width:8px;height:8px}
  #help{font-size:12px;top:52%;bottom:auto;padding:5px 9px}
  #panel{width:90%;left:5%;bottom:max(6%,32px,env(safe-area-inset-bottom))}
  .meta,.entry{width:100%;gap:9px}
@@ -225,7 +219,6 @@ canvas{display:block}
   #feedback{font-size:11px}
  }
  @container (height < 320px){
-  #track,#depth{display:none}
   #panel{bottom:19px}
   #ask{background:#050914b0}
   #prompt{font-size:14px;margin:.3em auto}
@@ -398,7 +391,6 @@ nav{top:var(--safe);right:max(var(--pad),env(safe-area-inset-right));gap:9px}
 #depth{top:var(--safe);left:var(--pad)}
 #zone{font-size:clamp(13px,2cqh,21px)}#depth strong{font:900 clamp(26px,5cqh,52px) monospace}#depth span{font-size:16px}
 #goal{font-size:clamp(11px,1.78cqh,18px);color:#e1efed;letter-spacing:.03em;margin-top:3px}
-#track{left:var(--pad)}
 #help{bottom:37%;right:var(--pad);font-size:clamp(12px,1.8cqh,18px)}
 #feedback{font-size:clamp(12px,1.8cqh,17px)}
 #previous{font-size:clamp(13px,2cqh,20px);color:#fff4d3}
@@ -423,7 +415,6 @@ nav{top:var(--safe);right:max(var(--pad),env(safe-area-inset-right));gap:9px}
  .entry{grid-template-columns:1fr 2.1fr}
  #help{top:48%;bottom:auto;right:50%;translate:50%;white-space:nowrap}
  #goal{font-size:11px}
- #track{top:23%;height:22%;left:6%}
  #results{gap:1.5cqh}
  #results #total{margin:0}
  #hud{background:linear-gradient(#071123a8,transparent 25%)}
@@ -434,7 +425,7 @@ nav{top:var(--safe);right:max(var(--pad),env(safe-area-inset-right));gap:9px}
  .entry{display:flex;gap:6px}
  #skip,#send,.entry input{height:44px;min-height:44px;font-size:16px;min-width:0}
  #skip{width:60px}#send{padding:0 10px 4px}#send .arrow{display:none}
- #goal,#help,#track{display:none}
+ #goal,#help{display:none}
  #ask{background:linear-gradient(transparent 27%,#061125e8 62%,#071225)}
  #feedback{font-size:12px}
  #results{gap:1cqh}
@@ -864,12 +855,61 @@ main:is([data-phase=party],[data-phase=end]) nav{display:none}
 #newProblem{margin:0 auto;max-width:92%;font:900 clamp(21px,5.8vw,38px)/1.55 system-ui;color:white;text-shadow:0 3px #072143;text-wrap:balance}
 @keyframes splashIn{from{opacity:0;transform:translateY(27px) scale(.4) rotate(4deg)}}
 @keyframes mist{from{opacity:0}}
-#deepScale{position:absolute;left:max(11px,env(safe-area-inset-left),2.5vw);top:24%;height:30%;width:12px;background:#07162be0;border-radius:6px;border:2px solid #162442;box-shadow:0 0 0 1px #cae6ff40}
+/* Both scales run downward. Keep endpoints aligned as the keyboard opens. */
+#hud{--rail-top:23%;--rail-height:30%;--node:clamp(15px,2.56cqh,25px)}
+#questionScale,#deepScale{position:absolute;z-index:1;top:var(--rail-top);height:var(--rail-height);pointer-events:none}
+#questionScale{
+ left:max(10px,env(safe-area-inset-left),2.4cqw);width:var(--node);
+ display:flex;flex-direction:column;justify-content:space-between;isolation:isolate
+}
+#questionScale:before{content:"";position:absolute;inset:0 calc(50% - 1.5px);background:linear-gradient(#86e9ff var(--done),#5b6d88 var(--done));box-shadow:0 0 0 2px #0b1428}
+#questionScale i{position:relative;height:0;width:100%}
+#questionScale b{
+ position:absolute;display:grid;place-items:center;top:0;left:0;translate:0 -50%;
+ height:var(--node);width:var(--node);border-radius:40%;
+ font:900 calc(.65 * var(--node))/1 monospace;color:#d0dcef;background:#18253b;
+ border:1px solid #7386a2;box-shadow:0 0 0 2px #091022;text-shadow:none
+}
+#questionScale .done b{background:#81def5;color:#0b2a49;border-color:#c4faff}
+#questionScale .now b{
+ width:2.14em;height:1.36em;border-radius:.34em;left:-.16em;
+ font-size:calc(.89 * var(--node));color:#452721;
+ background:linear-gradient(#ffeb94,#ffbd4a);border:1px solid #fff4ba;
+ box-shadow:0 0 0 2px #201630,0 2px 0 2px #954a27,0 0 15px #ffc75d73
+}
+@media(prefers-reduced-motion:no-preference){
+ #questionScale .now b{animation:turnMark .32s ease-out}
+ @keyframes turnMark{from{transform:translateX(-6px) scale(.8)}65%{transform:scale(1.12)}}
+}
+#deepScale{right:max(14px,env(safe-area-inset-right),2.7cqw);width:12px;background:#07162be0;border-radius:6px;border:2px solid #162442;box-shadow:0 0 0 1px #cae6ff40}
 #deepScale:before{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(#6ee1fc,#8bb4ed 20%,#d18dff 47%,#ff954c 75%,#ff5337);opacity:.29}
 #deepScale i{display:block;height:var(--at,0%);border-radius:6px;background:linear-gradient(#c6ffff,#75e3fb);box-shadow:0 0 8px #82eeff66}
 #deepScale b{position:absolute;left:-5px;top:var(--at,0%);width:18px;height:8px;transform:translateY(-50%);background:#ffe679;box-shadow:0 1px 4px #080b14;border:1px solid #fff1ad;border-radius:3px}
-#deepScale span{position:absolute;left:16px;white-space:nowrap;color:#e4f4ff;font:800 clamp(10px,1.5cqh,15px) monospace;translate:0 -50%;text-shadow:0 1px 4px #000,0 1px 2px #000}
-#deepScale span:before{content:"";display:inline-block;width:5px;height:1px;vertical-align:middle;background:#bdccde;margin-right:4px}
+#deepScale span{position:absolute;right:16px;white-space:nowrap;color:#e4f4ff;font:800 clamp(10px,1.5cqh,15px) monospace;translate:0 -50%;text-shadow:0 1px 4px #000,0 1px 2px #000}
+#deepScale span:after{content:"";display:inline-block;width:5px;height:1px;vertical-align:middle;background:#bdccde;margin-left:4px}
+@media(min-aspect-ratio:6/5){
+ #hud{--rail-top:28%;--rail-height:42%;--node:clamp(14px,3.65cqh,27px)}
+ #help{right:calc(var(--pad) + 100px)}
+}
+@container(height<620px) and (width<720px){
+ #hud{--rail-top:21%;--rail-height:26%;--node:clamp(12px,2.35cqh,15px)}
+ #deepScale span:nth-of-type(even){display:none}
+}
+@container(height<490px) and (width<720px){
+ #hud{--rail-top:19%;--rail-height:26%;--node:9px}
+ #questionScale i:not(.now) b{font-size:0}
+ #questionScale .now b{font-size:11px}
+ #deepScale span:nth-of-type(3){display:none}
+}
+@container(height<380px) and (width<720px){
+ #hud{--rail-top:13%;--rail-height:22%;--node:6px}
+ #questionScale .now b{font-size:10px}
+}
+@container(width>=720px) and (width<900px) and (aspect-ratio>=6/5){
+ #panel{max-width:calc(100% - 184px)}
+ #deepScale{right:max(14px,env(safe-area-inset-right))}
+}
+
 @media(orientation:landscape) and (min-width:660px){
  #party .saloon{display:grid;grid-template-columns:56% 44%;grid-template-rows:auto 1fr auto;align-content:center;align-items:center;background:linear-gradient(90deg,transparent 20%,#0619351f 47%,#081f40c9 63%,#071831e6)}
  #party .rail{grid-area:1/1/2/3;max-width:none;padding:2cqh 3%}
@@ -878,7 +918,6 @@ main:is([data-phase=party],[data-phase=end]) nav{display:none}
  #party .actions{padding:2% 7%;grid-area:2/2/4/3;align-self:center;margin:auto}
  #party #flash{grid-area:3/1/4/2;align-self:start;margin:0 auto 2cqh}
  #party #problem{font-size:clamp(16px,2.8cqh,28px)}
- #deepScale{height:47%;top:28%}
 }
 @media(orientation:portrait) and (max-height:740px){
  #party[data-view] .arena{width:min(100%,52cqh)}
@@ -889,7 +928,6 @@ main:is([data-phase=party],[data-phase=end]) nav{display:none}
  #party #taken{margin:5px auto}
  #party #pass{height:30px;margin-top:4px}
  #party #manual summary{padding:2px}
- #deepScale{height:25%}
 }
 @container(height<580px){
  #party[data-view=play] .arena{width:min(100%,52cqh)}
@@ -901,8 +939,6 @@ main:is([data-phase=party],[data-phase=end]) nav{display:none}
  #party #roster .plate{padding:1px 3px}
  #party #pass{height:28px;font-size:12px}
  #party #speech{font-size:12px}
- #deepScale{height:22%;top:22%}
- #deepScale span:nth-of-type(even){display:none}
 }
 @container(height<490px) and (width<660px){
  #party[data-view=play] .rail{display:none}
@@ -916,7 +952,6 @@ main:is([data-phase=party],[data-phase=end]) nav{display:none}
  #party[data-view=play] .arena{width:37cqh}
  #party #combo{display:none}
  #party #pass{height:22px;margin:0}
- #deepScale{display:none}
 }
 @media(prefers-reduced-motion:reduce){#questionBurst,#questionBurst>div{animation:none}}
 #party #speech{max-width:43%}
@@ -956,6 +991,7 @@ main:is([data-phase=party],[data-phase=end]) nav{display:none}
 <header class="full" id="hud" hidden>
 <div id="depth"><div id="zone"></div><strong id="metres">0</strong> <span>m</span><div id="goal"></div></div>
 <div id="arrival" hidden>マントル突入</div>
+<div id="questionScale" aria-hidden="true"></div>
 <div id="deepScale" aria-label="深度の目盛り"><i></i><b></b><span style="top:0.0%">0 m</span><span style="top:25.0%">1,000 m</span><span style="top:50.0%">2,000 m</span><span style="top:75.0%">3,000 m</span><span style="top:100.0%">4,000 m</span></div>
 <div id="help" hidden>↔　ロープをドラッグしてみよう</div>
 </header>
@@ -2342,57 +2378,57 @@ function routine(level,age,x,y,zoom){
  let hips,shoulders,head,tilt=0,shift=0,tailSide=-1
  const legs=[],arms=[]
  if(level===1){
-  shoulders=[-21,6+.45*slow];hips=[8,13];head=[-34,-7+.5*slow];tilt=-.21+.02*slow;tailSide=1
-  arms.push([[-25,7],[-45,21],[-44,0]],[[-18,2],[-2,1+slow],[9,9+slow]])
-  legs.push([[7,10],[25,13],[47,18]],[[6,15],[26,21],[45,22]])
+  shoulders=[-24,6+.45*slow];hips=[9,13];head=[-37,-6+.5*slow];tilt=-.21+.02*slow;tailSide=1
+  arms.push([[-28,7],[-50,22],[-47,0]],[[-21,2],[-3,1+slow],[10,9+slow]])
+  legs.push([[8,10],[29,13],[53,18]],[[7,15],[29,21],[51,22]])
  }else if(level===2){
   // Both elbows planted, chin on paws. Feet swing out of phase behind the knees.
-  shoulders=[-18,12+slow*.6];hips=[8,14];head=[-30,3+slow*.55];tilt=.06*sin(t*1.8);tailSide=1
-  arms.push([[-23,10],[-39,21],[-39,16]],[[-14,12],[-11,22],[-25,18]])
+  shoulders=[-21,12+slow*.6];hips=[9,14];head=[-33,4+slow*.55];tilt=.06*sin(t*1.8);tailSide=1
+  arms.push([[-26,10],[-44,21],[-41,16]],[[-17,12],[-13,22],[-28,17]])
   for(const s of [-1,1]){
-   const knee=[29+s*3,19+s*2],swing=.44*s*sin(3.8*t)
-   legs.push([[10,14+s*3],knee,polar(knee,-1.12+swing+.14*s,20)])
+   const knee=[33+s*3,19+s*2],swing=.44*s*sin(3.8*t)
+   legs.push([[11,14+s*3],knee,polar(knee,-1.12+swing+.14*s,23)])
   }
  }else if(level===5){
   // Kick over the planted right paw into a rotating split, then hold a freeze.
   const k=smooth((t-.24)/.73),spin=max(0,t-.86)*TAU*.78
   const theta=spin+.38*sin(spin*1.72),u=cos(theta),v=sin(theta)
   const rise=sin(k*PI)
-  shoulders=at([0,-17],[2*u,13],k);shoulders[0]-=12*rise
-  hips=at([0,7],[10*u,-10+3*sin(theta*2)],k);hips[0]+=18*rise
+  shoulders=at([0,-20],[2*u,15],k);shoulders[0]-=12*rise
+  hips=at([0,7],[11*u,-12+3*sin(theta*2)],k);hips[0]+=18*rise
   const axis=normal(hips,shoulders)
   head=polar(shoulders,axis-PI/2,13)
   tilt=-PI*k+.18*v
   for(const s of [-1,1]){
    const hip=polar(hips,axis,4*s),sh=polar(shoulders,axis,9*s)
-   const foot=at([14*s,39],step(hips,34*s*u+6*s*v,-17-16*s*v),k)
+   const foot=at([15*s,44],step(hips,38*s*u+7*s*v,-19-18*s*v),k)
    foot[1]-=rise*(16+s*10)
-   legs.push(joint(hip,foot,20,20,-s))
-   const palm=at([24*s,-4],[-16*s,s===-1?39:21+16*cos(theta)],smooth(k*1.45))
-   arms.push(joint(sh,palm,15,14,s))
+   legs.push(joint(hip,foot,22,22,-s))
+   const palm=at([27*s,-5],[-18*s,s===-1?44:24+18*cos(theta)],smooth(k*1.45))
+   arms.push(joint(sh,palm,17,16,s))
   }
  }else{
   const house=level===4
   const bounce=3.1*cos(2*beat)+.65*sin(4*beat)
   shift=house?9*b:6*c
-  hips=[shift+4*sin(beat+.4),6+bounce]
-  shoulders=[shift+(house?7*c:-6*c),-17+bounce+1.3*sin(2*beat-.7)]
+  hips=[shift+4*sin(beat+.4),7+bounce]
+  shoulders=[shift+(house?7*c:-6*c),-20+bounce+1.3*sin(2*beat-.7)]
   head=step(shoulders,3*sin(beat-.8),-13+.7*sin(beat*2))
   tilt=.15*sin(beat-1.15)-.07*c
   for(const s of [-1,1]){
    const hip=step(hips,s*4,-s*1.2*b),sh=step(shoulders,s*9,s*3.2*sin(beat+.6))
    const f=s*b,kick=max(0,house?s*c:f)**1.45,reach=.5+.5*sin(2*beat-.5)
-   const foot=house?[s*(13+9*f)-6*c,39-17*kick]:[s*(13+17*kick)+shift*.5,39-23*kick]
-   const palm=house?step(sh,s*(19-5*c),6-21*f+3*sin(2*beat)):
-    [shoulders[0]+s*(30-44*reach),-4-9*reach+6*s*c]
-   legs.push(joint(hip,foot,19,18,-s))
-   arms.push(joint(sh,palm,15,14,-s))
+   const foot=house?[s*(15+10*f)-7*c,44-19*kick]:[s*(15+19*kick)+shift*.5,44-26*kick]
+   const palm=house?step(sh,s*(21-6*c),7-24*f+3*sin(2*beat)):
+    [shoulders[0]+s*(33-49*reach),-5-10*reach+7*s*c]
+   legs.push(joint(hip,foot,21,20,-s))
+   arms.push(joint(sh,palm,17,16,-s))
   }
  }
  begin()
- d(shift,rest?26:43,rest?54:28,'#08091bb0',4)
+ d(shift,rest?26:48,rest?60:30,'#08091bb0',4)
  const lift=rest?0:1-smooth(t/.33)
- p.save();p.translate(0,19*lift);p.scale(1-.35*lift,1-.5*lift)
+ p.save();p.translate(0,22*lift);p.scale(1-.35*lift,1-.5*lift)
  const tail=[]
  for(let j=0;j<=29;j++){
   const k=j/29
@@ -2457,12 +2493,12 @@ function routine(level,age,x,y,zoom){
   limb(arms[1],false,false,edge)
  }
  p.restore()
- p.save();p.translate(head[0]*(1-.35*lift),head[1]*(1-.5*lift)+19*lift);p.rotate(tilt)
- const scale=(rest?.81:.73)+.11*lift
+ p.save();p.translate(head[0]*(1-.35*lift),head[1]*(1-.5*lift)+22*lift);p.rotate(tilt)
+ const scale=(rest?.72:.65)+.11*lift
  p.scale(scale,scale)
  p.drawImage(cubFace(t+.32,false,0,0,0,0),-23,-21)
  p.restore()
- if(level===1){d(-45,2,5,line,6);d(-45,2,4,wheat,5);r(-47,-1,2,1,shade)}
+ if(level===1){d(-47,2,5,line,6);d(-47,2,4,wheat,5);r(-49,-1,2,1,shade)}
  if(zoom)paint(x,y,zoom)
 }
 
@@ -2498,10 +2534,10 @@ function award(t,age){
  motifs(level,t,age,color)
  const hop=sin(PI*clamp((t-bounceAt)/.47)),spin=smooth((t-flipAt)/.53)
  ctx.save()
- ctx.translate(xx,yy-31*hop)
+ ctx.translate(xx,yy-23*hop)
  ctx.rotate(TAU*spin)
  const s=3.06*p*(1+sin(PI*f)*.28+hop*.15)
- if(s>.02)routine(level,age,0,-7,1.66*p*(1+.09*hop))
+ if(s>.02)routine(level,age,0,-7,1.59*p*(1+.09*hop))
  ctx.restore()
  const gain=drop?'↓ '+Math.round(drop*p)+' m':'深度はそのまま'
  if($('#gain').textContent!==gain)$('#gain').textContent=gain
@@ -2645,7 +2681,7 @@ function book(records){
    }).join('')+'</div><small>全8問の終了時に保存。下見は対象外です。</small>'
  }else{
   html='<h2 id="guideName">あそび方</h2><button class="guideX" aria-label="あそび方を閉じる">×</button><p>全8問、各20秒。珍しい正解ほど深く潜れます。レア度をタップすると虎の動きを再生できます。</p>'+
-    '<canvas id="demoMove" width="160" height="112"></canvas><span id="demoName"></span>'+
+    '<canvas id="demoMove" width="160" height="124"></canvas><span id="demoName"></span>'+
     [50,100,200,350,500].map((m,i)=>'<button class="pick" data-demo="'+(i+1)+'" style="--tone:'+accents[i+1]+'"><span>'+['COMMON','UNCOMMON','RARE','EPIC','LEGENDARY'][i]+'</span>↓ '+m+' m</button>').join('')+
     '<p>時間内は再回答できます。パスや時間切れは0 m。目標は3,200 mのマントル。お題は日本時間の午前0時に切り替わります。</p><small>レア度は問題ごとに設定した推定回答率で決まります。</small>'
  }
@@ -2716,7 +2752,14 @@ function ask(){
  particles=[]
  $('#help').textContent=coarse()?'↔　ロープを指で動かそう':'↔　ロープをドラッグしてみよう'
  $('#help').hidden=rope.dragged||log.length>0
- $('#step').textContent='Q '+(log.length+1)+' / 8'
+ const index=log.length,total=questions.length
+ $('#step').textContent='Q '+(index+1)+' / '+total
+ const scale=$('#questionScale')
+ scale.style.setProperty('--done',100*index/Math.max(1,total-1)+'%')
+ scale.innerHTML=questions.map((_,i)=>{
+  const state=i<index?'done':i===index?'now':'next'
+  return '<i class="'+state+'"><b>'+(i===index?'Q':'')+(i+1)+'</b></i>'
+ }).join('')
  const [task,note]=questions[log.length].prompt.split('。')
  $('#task').textContent=task+'。'
  $('#note').textContent=note?note+'。':''
@@ -3549,7 +3592,7 @@ function draw(ms){
  if(guide.open&&$('#demoMove')){
   routine(demoLevel,t-demoStart,0,0,0)
   const off=$('#demoMove').getContext('2d')
-  off.clearRect(0,0,160,112);off.drawImage(studio.tile,0,-12)
+  off.clearRect(0,0,160,124);off.drawImage(studio.tile,0,-6)
  }
  const waiting=phase==='surface',jumping=phase==='jump',falling=phase==='fall'
  const jump=waiting?0:jumping?clamp(age/.65):1
