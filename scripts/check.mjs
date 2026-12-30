@@ -48,7 +48,7 @@ const expired=r
 const race=await Promise.all([at(1,'poll'),at(0,'poll')])
 r=race[0]
 assert.equal(race[1].seq,r.seq)
-assert.equal(r.players[1].hp,100-expired.size)
+assert.equal(r.players[1].hp,100-(expired.size<20?1:expired.size<30?2:3))
 assert.equal(r.draft,'')
 assert.ok(r.players[1].rest)
 assert.equal(r.size,15)
@@ -56,10 +56,11 @@ assert.equal(r.round,2)
 assert.equal(r.startAt-now,3600)
 assert.equal(r.until-r.startAt,15000)
 assert.equal(r.turn,2)
-for(let j=0;j<120&&r.phase==='play';j++){
+for(let j=0;j<830&&r.phase==='play';j++){
  const q=pack[r.topic],prev=r
  const answer=q.answers.find(a=>!r.used.includes(a.name))
- const pass=j>2&&j%3!==1
+ const expected=[20,30,45,65].filter(k=>prev.size>=k).length+1
+ const pass=j>2&&(j>50||j%3!==1)
  now=r.startAt+5000
  r=await at(r.turn,'move',{seq:r.seq,pass,value:answer.name})
  assert.equal(r.seq,prev.seq+1)
@@ -67,7 +68,7 @@ for(let j=0;j<120&&r.phase==='play';j++){
  if(j===2){assert.equal(r.turn,2);assert.deepEqual(r.event.skipped,[1])}
  for(let i=0;i<4;i++){
   const hp=prev.players[i].hp
-  assert.equal(r.players[i].hp,i!==prev.turn?hp:pass?Math.max(0,hp-prev.size):hp+r.event.healed)
+  assert.equal(r.players[i].hp,i!==prev.turn?hp:pass?Math.max(0,hp-expected):hp+r.event.healed)
  }
  if(r.phase==='play')assert.equal(r.until-r.startAt,15000)
 }
@@ -92,9 +93,9 @@ function move(answer){
  duel.topic=0;duel.used=[]
  assert.equal(playMove(duel,answer,duel.startAt+150),undefined)
 }
-move('和歌山');assert.equal(duel.players[0].hp,115)
+move('和歌山');assert.equal(duel.players[0].hp,101)
 move('山口');assert.equal(duel.players[1].charge,1)
-move('山形');move('岡山');assert.equal(duel.players[1].hp,115)
+move('山形');move('岡山');assert.equal(duel.players[1].hp,101)
 duel.players[0].hp=199
 move('和歌山');assert.equal(duel.players[0].hp,200)
 const prevRound=duel.round
@@ -106,3 +107,22 @@ assert.equal(duel.size,100)
 move(null);move(null)
 assert.ok(duel.players.every(p=>!p.rest))
 console.log('Shared draft ordering, timer reset, bubble transfer, carry-over, HP cap and passes passed')
+
+// Exercise both ways to burst, including boundaries and already-grown rooms.
+for(const [size,damage] of [[15,1],[19,1],[20,2],[29,2],[30,3],[44,3],[45,4],[64,4],[65,5],[100,5]]){
+ for(const timeout of [false,true]){
+  beginRound(duel,0)
+  duel.size=size
+  playMove(duel,timeout?'山口':null,timeout?duel.until:duel.startAt)
+  assert.equal(duel.event.loss,damage)
+  assert.equal(duel.players[0].hp,100-damage)
+  assert.equal(duel.players[1].hp,100)
+  assert.equal(duel.size,15)
+ }
+}
+beginRound(duel,0)
+duel.size=100;duel.players[0].hp=2
+move(null)
+assert.equal(duel.event.loss,2)
+assert.equal(duel.phase,'end')
+console.log('Damage bands, timeouts, passes, remaining HP, and KO passed')

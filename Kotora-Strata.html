@@ -1004,8 +1004,8 @@ main:is([data-phase=party],[data-phase=end]) nav{display:none}
 <div id="winner" hidden></div>
 <div id="notice" role="status"></div>
 <details id="manual"><summary>シャボン乱闘のルール</summary>
-１人15秒。新しい問題の表示中はカウントが止まります。同じ答えは一度だけ。正解で泡が成長し、中央の数字が破裂時のダメージになります。COMMONから順に＋4、6、9、12、16（最大100）。全正解で泡を次の問題へ持ち越します。<br>
-時間切れ・パスで自分のところで破裂し、次の手番は１回休み。泡は15に戻ります。HPは100から。RARE、EPIC、LEGENDARYで回復ゲージが1、2、3ずつ貯まり、3つで＋15 HP（上限200）。破裂すると自分のゲージは空に。最後の１人が勝ちです。<br>
+１人15秒。新しい問題の表示中はカウントが止まります。同じ答えは一度だけ。正解で泡が成長し、中央の数字が破裂時のダメージになります。最初は1 HP、最大5 HP。レアな正解ほど泡が大きくなります。全正解で泡を次の問題へ持ち越します。<br>
+時間切れ・パスで自分のところで破裂し、次の手番は１回休み。泡の威力は1 HPに戻ります。HPは100から。RARE、EPIC、LEGENDARYで回復ゲージが1、2、3ずつ貯まり、3つで＋1 HP（上限200）。破裂すると自分のゲージは空に。最後の１人が勝ちです。<br>
 背景は自分の画面にだけ反映されます。名前・着せ替え・入力中の答えは同じ部屋の参加者に表示されます。</details></div>
 </div>
 <div id="questionBurst" role="status" hidden><div><strong>NEW QUESTION</strong><span id="roundNo"></span><p id="newProblem"></p></div></div>
@@ -1697,7 +1697,7 @@ function spriteGrid(w,h,ox,oy){
 const cubSheet=spriteGrid(100,84,50,46),faceSheet=spriteGrid(46,42,23,36)
 const cubFur={line:'#372e2c',stripe:'#30262a',gold:'#f7ac29',sun:'#ffd268',
  shade:'#e19829',wheat:'#fff1c0',cream:'#ffefb3',sand:'#e9ca7e',nose:'#ed8f79'}
-function cubFace(t,proud,slump,fear,look,down,deadpan=false){
+function cubFace(t,proud,slump,fear,look,down){
  const {p,r,d,poly,begin}=faceSheet
  const {line,stripe,gold,sun,shade,wheat,cream,sand,nose}=cubFur
  begin()
@@ -1749,9 +1749,7 @@ function cubFace(t,proud,slump,fear,look,down,deadpan=false){
   r(4,-21-brow,4,1,stripe);r(7,-20-brow,2,1,stripe)
   r(3,-20-brow,2,1,stripe);r(3,-19-brow,1,1,stripe)
   const x=7+look*s,v=-16+down
-  if(deadpan&&!closed){
-   r(x-3,v-1,7,2,line);r(x-1,v+1,4,2,line)
-  }else if(proud||slump>.33||closed){
+  if(proud||slump>.33||closed){
    const lift=proud?-1:slump>.33?1:0
    r(x-2,v,5,1,stripe)
    if(lift)r(x-1,v+lift,3,1,stripe)
@@ -1760,8 +1758,7 @@ function cubFace(t,proud,slump,fear,look,down,deadpan=false){
    r(x-1,v-1,3,3,line);r(x-2,v-1,5,2,line);r(x+1,v-2,3,1,line)
    r(x-1,v-1,1,1,'#f5e3b7')
   }
-  if(deadpan){r(0,-4,4,1,line);r(3,-3,2,1,line);r(4,-2,1,1,line)}
-  else{r(1,-5,1,1,line);r(1,-4,3,1,line);r(4,-5,1,1,line)}
+  r(1,-5,1,1,line);r(1,-4,3,1,line);r(4,-5,1,1,line)
   r(16,-13,2,2,stripe);r(14,-12,2,1,stripe);r(10,-10,5,1,stripe)
   r(6,-7,1,1,stripe);r(8,-6,1,1,stripe)
   r(10,-7,9,1,line);r(10,-5,5,1,stripe);r(15,-4,4,1,stripe)
@@ -1770,7 +1767,7 @@ function cubFace(t,proud,slump,fear,look,down,deadpan=false){
  // Ochre bridge and the cub's tiny pink nose.
  r(0,-13,1,2,'#c38422');r(-1,-12,3,3,'#ce8a21')
  r(-2,-10,5,2,'#c58a21');r(-2,-8,5,1,nose);r(-1,-7,3,1,nose)
- if(!deadpan){r(0,-6,1,2,stripe);r(-1,-5,3,1,stripe)}
+ r(0,-6,1,2,stripe);r(-1,-5,3,1,stripe)
  if(proud||fear>.35){r(-1,-4,3,2,line);r(0,-3,1,1,nose)}
  return faceSheet.tile
 }
@@ -2654,136 +2651,150 @@ function seal(x,y,r,rotation,n,color){
  }
  ctx.restore()
 }
-// Joint positions are expressed in the floor's local pixel grid. The paws,
-// knees and elbows travel independently. Pose curves follow the display clock.
+// A single rig on the pixel grid. Screen y grows toward the floor.
 const studio=spriteGrid(160,136,80,68)
-const moves=['','ひとやすみ','ランニングマン','クロスキック','ハウスダンス','ブレイクダンス']
+const moves=['','横寝でひと休み','うつ伏せで足ぶらぶら','クロスキック','ハウスダンス','ブレイクダンス']
 function routine(level,age,x,y,zoom){
  const {begin,paint,p,r,d,stroke}=studio
  const {line,stripe,gold,sun,shade,wheat,cream,sand}=cubFur
- const t=max(0,age-.11)
- const beat=t*TAU*(level===3?1:1.08)+.15*sin(t*6),b=sin(beat),c=cos(beat)
- const extend=smooth(t/.29),lift=1-extend,clockwise=level===5?smooth((t-.38)/.46):0
- let waist,chest,head,tilt=0,shift=0
- let arms=[],legs=[]
- const resting=level===1
- const q=(a,b,k)=>[mix(a[0],b[0],k),mix(a[1],b[1],k)]
- function bone(a,b,w,ink){
-  stroke([...a,...b],w,ink)
-  d(...a,floor(w/2),ink);d(...b,floor(w/2),ink)
+ const t=max(0,age-.1),beat=t*TAU*(level===4?1.06:.96)+.09*sin(t*5)
+ const b=sin(beat),c=cos(beat),slow=sin(2.4*t),rest=level<3
+ const at=(a,b,f)=>[mix(a[0],b[0],f),mix(a[1],b[1],f)]
+ const step=(a,u,v)=>[a[0]+u,a[1]+v]
+ const polar=(a,theta,length)=>step(a,cos(theta)*length,sin(theta)*length)
+ const normal=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])+PI/2
+ // A soft reach limit keeps the hand on its arc through full extension.
+ function joint(a,target,len1,len2,side){
+  const u=target[0]-a[0],v=target[1]-a[1],dist=Math.hypot(u,v)
+  const limit=len1+len2,reach=max(abs(len1-len2)+.1,dist>limit-4?limit-4*Math.exp((limit-4-dist)/4):dist)
+  const dir=Math.atan2(v,u)
+  const bend=Math.acos(clamp((reach*reach+len1*len1-len2*len2)/(2*reach*len1),-1,1))
+  return [a,polar(a,dir+side*bend,len1),polar(a,dir,reach)]
  }
- function limb([a,b,e],foot,far){
-  const size=foot?10:8,hue=far?shade:gold
-  for(let i=0;i<2;i++){
-   bone(a,b,size-i*2,i?hue:line);bone(b,e,size-1-i*2,i?hue:line)
+ let hips,shoulders,head,tilt=0,shift=0,tailSide=-1
+ const legs=[],arms=[]
+ if(level===1){
+  shoulders=[-21,6+.45*slow];hips=[8,13];head=[-34,-7+.5*slow];tilt=-.21+.02*slow;tailSide=1
+  arms.push([[-25,7],[-45,21],[-44,0]],[[-18,2],[-2,1+slow],[9,9+slow]])
+  legs.push([[7,10],[25,13],[47,18]],[[6,15],[26,21],[45,22]])
+ }else if(level===2){
+  // Both elbows planted, chin on paws. Feet swing out of phase behind the knees.
+  shoulders=[-18,12+slow*.6];hips=[8,14];head=[-30,3+slow*.55];tilt=.06*sin(t*1.8);tailSide=1
+  arms.push([[-23,10],[-39,21],[-39,16]],[[-14,12],[-11,22],[-25,18]])
+  for(const s of [-1,1]){
+   const knee=[29+s*3,19+s*2],swing=.44*s*sin(3.8*t)
+   legs.push([[10,14+s*3],knee,polar(knee,-1.12+swing+.14*s,20)])
   }
-  for(let [u,v,k] of [[a,b,.45],[a,b,.69],[b,e,.37]]){
-   const [X,Y]=q(u,v,k),angle=Math.atan2(v[1]-u[1],v[0]-u[0])
-   const dx=sin(angle)*(size/2-1),dy=-cos(angle)*(size/2-1)
-   stroke([X-dx,Y-dy,X+dx*.53,Y+dy*.53],2,stripe)
-  }
-  const [X,Y]=e,off=foot?(resting?2:level===5?0:level===4?Math.sign(X)*2:2):0
-  d(X+off,Y,foot?7:5,line,4);d(X+off,Y,foot?6:4,far?sand:wheat,3)
-  r(X+off+1,Y+1,1,2,shade);r(X+off-2,Y+1,1,2,shade)
- }
- if(resting){
-  // One elbow on the floor, paw under cheek, legs loosely crossed.
-  chest=[-21,7+b*.5];waist=[8,12];head=[-35,-6+b*.5];tilt=-.27
-  arms=[[[-19,8],[-46,21],[-44,0]],[[-17,3],[0,0],[8,8]]]
-  legs=[[[6,11],[29,13],[50,18]],[[6,13],[24,22],[48,22]]]
  }else if(level===5){
-  // Kick up into a one-paw freeze, scissor the legs and sweep around the wrist.
-  const k=clockwise,spin=max(0,t-.84)*TAU*.9+.34*sin(max(0,t-.84)*7),u=cos(spin),v=sin(spin)
-  const freeze=.6+.4*cos(spin*.5)
-  waist=q([0,8+8*sin(PI*k)],[14*u,-6-7*freeze],k)
-  chest=q([0,-16],[0,14],k);head=q([0,-27],[-10*u,25+3*sin(spin*2)],k)
-  tilt=PI*k+.55*v
+  // Kick over the planted right paw into a rotating split, then hold a freeze.
+  const k=smooth((t-.24)/.73),spin=max(0,t-.86)*TAU*.78
+  const theta=spin+.38*sin(spin*1.72),u=cos(theta),v=sin(theta)
+  const rise=sin(k*PI)
+  shoulders=at([0,-17],[2*u,13],k);shoulders[0]-=12*rise
+  hips=at([0,7],[10*u,-10+3*sin(theta*2)],k);hips[0]+=18*rise
+  const axis=normal(hips,shoulders)
+  head=polar(shoulders,axis-PI/2,13)
+  tilt=-PI*k+.18*v
   for(const s of [-1,1]){
-   const foot=[s*(35*u+11*v)+waist[0],waist[1]-14-s*15*v-6*freeze]
-   legs.push([q([4*s,7],[waist[0]+s*4,waist[1]],k),q([s*13,23],q(waist,foot,.53).map((a,j)=>a+(j?-5:4*s)),k),q([s*19,39],foot,k)])
-   arms.push([q([s*7,-16],[s*7,14],k),q([s*18,-9],[s*15,24],k),q([s*24,-26],[s*14,s===1?39:25+14*u],k)])
+   const hip=polar(hips,axis,4*s),sh=polar(shoulders,axis,9*s)
+   const foot=at([14*s,39],step(hips,34*s*u+6*s*v,-17-16*s*v),k)
+   foot[1]-=rise*(16+s*10)
+   legs.push(joint(hip,foot,20,20,-s))
+   const palm=at([24*s,-4],[-16*s,s===-1?39:21+16*cos(theta)],smooth(k*1.45))
+   arms.push(joint(sh,palm,15,14,s))
   }
-
  }else{
-  // Opposed shoulder and hip rotations, with the chin a fraction of a beat late.
-  const house=level===4,criss=level===3
-  const bob=(house?4.3:3.5)*cos(2*beat)+1.5*sin(beat*4)
-  shift=house?11*b:criss?9*c:5*b
-  waist=[shift+6*sin(beat+.8),6+bob]
-  chest=[shift+(house?11*c:criss?-13*c:7-6*c),-15+bob+3*sin(2*beat-.7)]
-  head=[chest[0]+8*sin(beat-.95),chest[1]-15-4*cos(2*beat-.65)]
-  tilt=.34*sin(beat-1.3)+.34*Math.tanh(5*sin(beat*.5))
+  const house=level===4
+  const bounce=3.1*cos(2*beat)+.65*sin(4*beat)
+  shift=house?9*b:6*c
+  hips=[shift+4*sin(beat+.4),6+bounce]
+  shoulders=[shift+(house?7*c:-6*c),-17+bounce+1.3*sin(2*beat-.7)]
+  head=step(shoulders,3*sin(beat-.8),-13+.7*sin(beat*2))
+  tilt=.15*sin(beat-1.15)-.07*c
   for(const s of [-1,1]){
-   const f=s*b,h=max(0,s*c),j=waist[0]+4*s
-   const sh=[chest[0]+s*7,chest[1]+s*5*sin(beat+.52)]
-   let knee,foot,elbow,hand
-   if(criss){
-    // Criss-cross paw swing with alternating heel kicks and a double dip.
-    const reach=(1+sin(2*beat-.5))/2,step=max(0,f)
-    knee=[j+s*(9+10*step)+4*c,22-21*step]
-    foot=[shift+s*(12+21*step),39-28*step*step]
-    elbow=[sh[0]+s*(12-10*reach),sh[1]+14-5*reach]
-    hand=[chest[0]+s*(32-48*reach),-9-13*reach+8*s*c]
-   }else if(house){
-    foot=[shift+s*(12+13*f)-12*c,39-h*20];knee=[j+s*11+11*c,22-17*h]
-    elbow=[sh[0]+s*13,sh[1]+8-11*f]
-    hand=[elbow[0]+s*(12-7*c),-14-22*f+6*sin(2*beat+.5)]
-   }else{
-    foot=[shift+s*6+18*f-8*h,39-19*h];knee=[j+6*f+21*h,23-22*h]
-    elbow=[sh[0]-16*f,sh[1]+12+5*c]
-    hand=[elbow[0]+11-7*f,elbow[1]-6+13*f]
-   }
-   legs.push([[j,waist[1]],knee,foot]);arms.push([sh,elbow,hand])
+   const hip=step(hips,s*4,-s*1.2*b),sh=step(shoulders,s*9,s*3.2*sin(beat+.6))
+   const f=s*b,kick=max(0,house?s*c:f)**1.45,reach=.5+.5*sin(2*beat-.5)
+   const foot=house?[s*(13+9*f)-6*c,39-17*kick]:[s*(13+17*kick)+shift*.5,39-23*kick]
+   const palm=house?step(sh,s*(19-5*c),6-21*f+3*sin(2*beat)):
+    [shoulders[0]+s*(30-44*reach),-4-9*reach+6*s*c]
+   legs.push(joint(hip,foot,19,18,-s))
+   arms.push(joint(sh,palm,15,14,-s))
   }
  }
  begin()
- d(shift,resting?26:43,resting?53:level===5?31:27,'#08091bb0',4)
- // Crouch before the limbs snap out without changing the head's proportions.
- p.save()
- if(!resting){p.translate(0,19*lift);p.scale(1-.42*lift,1-.53*lift)}
+ d(shift,rest?26:43,rest?54:28,'#08091bb0',4)
+ const lift=rest?0:1-smooth(t/.33)
+ p.save();p.translate(0,19*lift);p.scale(1-.35*lift,1-.5*lift)
  const tail=[]
- for(let j=0;j<=23;j++){
-  const a=j/23
-  tail.push([waist[0]+(resting?1:-1)*(a*27+6*sin(a*PI)),waist[1]+(resting?-13*a:9*sin(a*PI)-11*a)+a*4*sin(beat+a*5)])
+ for(let j=0;j<=29;j++){
+  const k=j/29
+  tail.push(step(hips,tailSide*(27*k+5*sin(k*PI)),(rest?-17*k:8*sin(PI*k)-12*k)+k*4*sin(t*3+4*k)))
  }
- for(let j=0;j<24;j++)d(...tail[j],4,line)
- for(let j=0;j<24;j++)d(...tail[j],3,j%7>3||j>20?stripe:gold)
- if(level!==3)limb(arms[0],false,true);limb(legs[0],true,true)
- if(!resting){
-  bone(chest,head,10,line);bone(chest,head,8,gold)
-  const collar=q(chest,head,.56);stroke([collar[0]-4,collar[1],collar[0]+3,collar[1]],2,stripe)
+ for(let j=0;j<30;j++)d(...tail[j],4,line)
+ for(let j=0;j<30;j++)d(...tail[j],3,j%7>3||j>26?stripe:gold)
+ // Tapered sections share a rounded joint. Paint the complete outline first
+ // so no dark seam cuts across the shoulders, elbows, hips or knees.
+ function taper(a,b,wa,wb,col){
+  const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]))||1
+  for(let j=0;j<=n;j++)d(...at(a,b,j/n),round(mix(wa,wb,smooth(j/n))),col)
  }
- bone(waist,chest,19,line);bone(waist,chest,17,gold)
- for(let j=1;j<4;j++){
-  const [u,v]=q(waist,chest,j*.21)
-  if(resting)r(u-1,v-8,2,6,stripe)
-  else for(let s of [-1,1])stroke([u+8*s,v,u+4*s,v+2],2,stripe)
+ function mark(a,b,k,w,side){
+  const center=at(a,b,k),angle=normal(a,b)
+  stroke([...polar(center,angle,w*side),...polar(at(a,b,k+.09),angle,-w*.34*side)],2,stripe)
  }
- bone(q(waist,chest,.19),q(waist,chest,.79),8,cream)
- limb(legs[1],true,false);if(level===3)limb(arms[0],false,true);limb(arms[1],false,false)
- p.restore()
- const [hx,hy]=resting?head:[head[0],head[1]*(1-.53*lift)+19*lift]
- p.save();p.translate(round(hx),round(hy));p.rotate(tilt)
- const hs=resting?.79:.67+.19*lift
- p.scale(hs,hs)
- p.drawImage(cubFace(t+.3,false,0,0,0,0,true),-23,-21)
- if(!resting){
-  // Fixed, tiny pupils against the body roll. The grin arrives half a beat late.
-  for(let side of [-1,1]){
-   const u=side*7
-   d(u,-1,4,line,3);d(u,-1,3,'#fffbdd',2)
-   r(u-1+round(1.15*sin(t*2)), -2,2,3,'#241b24')
+ function limb([root,mid,end],leg,far,edge){
+  const hue=edge?line:far?shade:gold,rad=leg?5:4
+  const elbowIn=at(root,mid,.76),elbowOut=at(mid,end,.24)
+  taper(root,elbowIn,rad+edge,rad-1+edge,hue)
+  let prev=elbowIn
+  for(let i=1;i<=6;i++){
+   const k=i/6,pt=at(at(elbowIn,mid,k),at(mid,elbowOut,k),k)
+   taper(prev,pt,rad-1+edge,rad-1+edge,hue);prev=pt
   }
-  const grin=round(2+2*sin(beat*.5-1.1))
-  d(0,10,7,line,2+grin)
-  r(-5,9,11,2,wheat)
-  if(grin>1)r(-3,10+grin,6,2,'#fa9273')
+  taper(elbowOut,end,rad-1+edge,rad-2+edge,hue)
+  if(!edge){
+   mark(root,mid,.36,rad-1,far?-1:1)
+   mark(root,mid,.55,rad-1,far?-1:1)
+   mark(mid,end,.42,rad-2,far?-1:1)
+  }
+  const off=leg?(rest?2:level===5?0:far?-2:2):0
+  const [X,Y]=step(end,off,0)
+  d(X,Y,(leg?5:4)+edge,edge?line:far?sand:wheat,3+edge)
+  if(!edge){r(X+1,Y+1,1,2,shade);r(X-2,Y+1,1,2,shade)}
+ }
+ function torso(edge){
+  const col=edge?line:gold,axis=normal(hips,shoulders)
+  const rib=at(hips,shoulders,.77),belt=at(hips,shoulders,.33)
+  taper(shoulders,head,5+edge,4+edge,col)
+  taper(hips,belt,8+edge,6+edge,col)
+  taper(belt,rib,6+edge,10+edge,col)
+  taper(rib,shoulders,10+edge,7+edge,col)
+  if(!rest)for(const arm of arms)taper(shoulders,arm[0],7+edge,4+edge,col)
+  if(edge)return
+  const belly=rest?-2:0
+  taper(polar(hips,axis,belly),polar(rib,axis,belly),3,5,cream)
+  for(const s of [-1,1]){
+   for(const [k,w] of [[.18,6],[.48,6],[.68,8],[.82,8]]){
+    const start=polar(at(hips,shoulders,k),axis,s*w)
+    const tip=polar(at(hips,shoulders,k-.08),axis,s*(w-4))
+    stroke([...start,...tip],1,stripe);d(...start,1,stripe)
+   }
+  }
+ }
+ for(const edge of [1,0]){
+  limb(legs[0],true,true,edge);limb(arms[0],false,true,edge)
+  limb(legs[1],true,false,edge)
+  torso(edge)
+  if(level===3)limb(arms[0],false,true,edge)
+  limb(arms[1],false,false,edge)
  }
  p.restore()
- if(resting){
-  d(-45,1,5,line,7);d(-45,1,4,wheat,6);r(-47,-2,2,1,shade)
-  for(let j=0;j<3;j++)if(t%3>j*.31+.38)r(-15+j*6,-20,3,3,'#e9deb9')
- }
+ p.save();p.translate(head[0]*(1-.35*lift),head[1]*(1-.5*lift)+19*lift);p.rotate(tilt)
+ const scale=(rest?.81:.73)+.11*lift
+ p.scale(scale,scale)
+ p.drawImage(cubFace(t+.32,false,0,0,0,0),-23,-21)
+ p.restore()
+ if(level===1){d(-45,2,5,line,6);d(-45,2,4,wheat,5);r(-47,-1,2,1,shade)}
  if(zoom)paint(x,y,zoom)
 }
 
@@ -3106,7 +3117,7 @@ function reveal(){
  setPhase('reveal')
  flipAt=bounceAt=-10
  $('#reveal').style.setProperty('--accent',color)
- $('#badge').textContent=isQuiet()?(!drop?'ここでひと休み…':drop===50?'…ひとやすみ':'ランニングマン'):'0'+log.length+'   /   08　'+moves[level]
+ $('#badge').textContent=isQuiet()?(!drop?'ここでひと休み…':moves[level]):'0'+log.length+'   /   08　'+moves[level]
  const label=tierOf(r).name||OUTCOME_TEXT[r.outcome]
  if(label.length>6)$('#rank').setAttribute('data-long','')
  else $('#rank').removeAttribute?.('data-long')
@@ -3224,6 +3235,12 @@ let partyFrame
 ;(()=>{
 // Shared, deterministic state transitions for online rooms and practice.
 const pack=QUESTION_PACKS.flat()
+// The visual mass is retained between questions. The HP cost is bounded
+// separately so older rooms continue with their existing bubble and turn.
+function popDamage(size){
+ return 1+Number(size>=20)+Number(size>=30)+Number(size>=45)+Number(size>=65)
+}
+const healAmount=1
 const growth=[0,4,6,9,12,16], baseSize=15, turnMs=15000, revealMs=2350, transferMs=1250
 function player(key,look){
  const pick=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0
@@ -3272,7 +3289,7 @@ function playMove(r,raw,now){
  const from=r.turn,q=pack[r.topic],p=r.players[from],before=r.size,oldHP=p.hp
  let level=0,word='',healed=0,charged=false,loss=0
  if(now>=r.until||raw===null){
-  loss=Math.min(p.hp,before);p.hp-=loss
+  loss=Math.min(p.hp,popDamage(before));p.hp-=loss
   p.rest=p.hp>0;p.charge=0;r.size=baseSize
  }else{
   const answer=evaluateAnswer(q,raw)
@@ -3284,7 +3301,7 @@ function playMove(r,raw,now){
   p.hits++;p.charge+=Math.max(0,level-2)
   if(p.charge>=3){
    charged=true;p.charge-=3
-   healed=Math.min(15,200-p.hp);p.hp+=healed
+   healed=Math.min(healAmount,200-p.hp);p.hp+=healed
   }
   r.size=Math.min(100,r.size+growth[level]);p.added+=r.size-before
  }
@@ -3560,7 +3577,7 @@ function paint(t,r,e){
  const R=19+(size-baseSize)*.27+sin(t*3)*1.1+(u<1&&e.level?6*sin(PI*clamp((u-.58)/.4)):0)
  if(danger){pen.globalAlpha=.35+.25*sin(t*12);orb(x,y,R+5,'#ff6c85');pen.globalAlpha=1}
  bubble(x,y,R,t,danger)
- if(r.phase==='play'||u<1)scoreFloat(x,y+6,round(size),milk)
+ if(r.phase==='play'||u<1)scoreFloat(x,y+6,popDamage(size),milk)
  else star(x,y,10,milk)
 }
 let theme=0,skin=0,hat=0,live=null,practice=false,fx=null,token='',epoch=0,polling=false,inFlight=false,offset=0,nextPoll=0,botTime=0
@@ -3644,7 +3661,7 @@ function renderRoom(){
   byId('bullet').placeholder=own?'答えを入力':'相手の回答待ち…'
  }else if(state==='end'){
   const win=live.players.find(p=>p.hp>0)
-  byId('winner').innerHTML='<h2>'+ (win===live.players[me]?'あなたの勝ち！':win.name+' の勝ち！')+'</h2><div class="scoreLine labels"><span>プレイヤー</span><span>正解数</span><span>泡の成長</span></div>'+[win,...live.players.filter(p=>p!==win)].map(p=>'<div class="scoreLine '+(p===win?'victor':'')+'"><b>'+(p===win?'★ ':'')+p.name+'</b><span>'+p.hits+'</span><span>'+p.added+'</span></div>').join('')+'<button class="hot" id="leaveDuel">対戦メニューへ</button>'
+  byId('winner').innerHTML='<h2>'+ (win===live.players[me]?'あなたの勝ち！':win.name+' の勝ち！')+'</h2><div class="scoreLine labels"><span>プレイヤー</span><span>正解数</span><span>残りHP</span></div>'+[win,...live.players.filter(p=>p!==win)].map(p=>'<div class="scoreLine '+(p===win?'victor':'')+'"><b>'+(p===win?'★ ':'')+p.name+'</b><span>'+p.hits+'</span><span>'+p.hp+'</span></div>').join('')+'<button class="hot" id="leaveDuel">対戦メニューへ</button>'
   byId('leaveDuel').onclick=()=>{abandon();showParty()}
  }
 }
@@ -3699,7 +3716,7 @@ function chargeBar(){
  bar.hidden=!p.hp
  bar.setAttribute('data-charge',full?3:p.charge)
  byId('boost').textContent=full?(fx.healed?'＋'+fx.healed+' HP':'HP MAX'):'回復  '+p.charge+'/3'
- byId('boostHint').textContent=full?'回復発動':'RARE以上で蓄積　満タンで＋15 HP'
+ byId('boostHint').textContent=full?'回復発動':'RARE以上で蓄積　満タンで＋1 HP'
 }
 function syncControls(now){
  if(!live||live.phase!=='play'){byId('questionBurst').hidden=true;return}
@@ -3721,13 +3738,13 @@ function syncControls(now){
  byId('wick').style.width=(100*left)+'%'
  byId('seconds').style.color=left<.28?'#ff9776':'#aaffff'
  byId('seconds').textContent=Math.ceil(left*turnMs/1000)+' s'
- byId('pass').textContent='パス　−'+live.size+' HP ・ 次は１回休み'
+ byId('pass').textContent='パス　−'+Math.min(popDamage(live.size),live.players[live.turn].hp)+' HP ・ 次は１回休み'
 }
 function impact(){
  fx=live.event
  const lv=fx.level
  byId('flash').setAttribute('data-state','hit')
- byId('flash').textContent=lv?fx.word+'　'+['','COMMON','UNCOMMON','RARE','EPIC','LEGENDARY'][lv]+'　泡 ＋'+(live.size-fx.before):alias(live.players[fx.from])+'　'+(fx.pass?'パス':'時間切れ')+'  −'+fx.loss+' HP'
+ byId('flash').textContent=lv?fx.word+'　'+['','COMMON','UNCOMMON','RARE','EPIC','LEGENDARY'][lv]+'　破裂時 −'+popDamage(live.size)+' HP':alias(live.players[fx.from])+'　'+(fx.pass?'パス':'時間切れ')+'  −'+fx.loss+' HP'
  if(live.phase==='play')chargeBar()
  const ref=fx
  if(!lv){
@@ -3914,7 +3931,7 @@ function draw(ms){
  }
  if(phase==='reveal'&&!isQuiet())award(t,age)
  else if(isQuiet()&&drop){
-  const level=levelOf(log.at(-1)),y=level===1?220:209
+  const level=levelOf(log.at(-1)),y=216
   ctx.save();ctx.globalAlpha=smooth(age/.28)
   box(0,0,960,540,'#0b10278a')
   glow(480,y,170,'#ffc76938')
